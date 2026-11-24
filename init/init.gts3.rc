@@ -81,3 +81,13 @@ service vendor.tqftpserv /vendor/bin/tqftpserv
     group system
     oneshot
     disabled
+
+# The APSS watchdog (gsi-init's WDT=1 node): Android's own watchdogd feeds it
+# when gsi-init leaves the system to Android (gsi.usb=android). TrebleDroid
+# systems start their watchdogd-gsi too: the first to open the device feeds
+# it, the other exits (as this one does in a debug boot, where gsi-init's
+# busybox keeps it).
+service vendor.watchdogd /system/bin/watchdogd 10 20
+    class core
+    oneshot
+    seclabel u:r:watchdogd:s0

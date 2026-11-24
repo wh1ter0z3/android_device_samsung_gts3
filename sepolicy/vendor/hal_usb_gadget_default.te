@@ -1,0 +1,6 @@
+# Watches FunctionFS for adbd's and MtpServer's endpoints (MonitorFfs)
+allow hal_usb_gadget_default functionfs:dir { watch watch_reads };
+# Its log lines also go to the kernel log (init's /dev/kmsg descriptor)
+allow hal_usb_gadget_default kmsg_device:chr_file { getattr write };
+# The link's speed
+r_dir_file(hal_usb_gadget_default, gts3_sysfs_udc)

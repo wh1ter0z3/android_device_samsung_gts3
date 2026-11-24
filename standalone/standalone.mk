@@ -48,6 +48,14 @@ GTS3_FW := \
 PRODUCT_COPY_FILES += \
     $(foreach f,$(GTS3_FW),$(GTS3_SO)/firmware/$(f):$(TARGET_COPY_OUT_VENDOR)/firmware/$(f))
 
+# ueventd's index (modalias_handling: it reads /vendor/lib/modules itself) and
+# the list gsi-init loads before Android starts
+PRODUCT_COPY_FILES += \
+    $(GTS3_SO)/modules-index/modules.dep:$(TARGET_COPY_OUT_VENDOR)/lib/modules/modules.dep \
+    $(GTS3_SO)/modules-index/modules.alias:$(TARGET_COPY_OUT_VENDOR)/lib/modules/modules.alias \
+    $(GTS3_SO)/modules-index/modules.softdep:$(TARGET_COPY_OUT_VENDOR)/lib/modules/modules.softdep \
+    $(DEVICE_PATH)/standalone/modules.load:$(TARGET_COPY_OUT_VENDOR)/lib/modules/modules.load.gts3
+
 # The kernel's modules, as depmod laid them out (busybox's modprobe reads
 # /lib/modules/<version>/). Kernel modules are ELF files, hence
 # BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES in BoardConfig.mk.

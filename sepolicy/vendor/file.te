@@ -8,3 +8,12 @@ type sysfs_gts3_iio, fs_type, sysfs_type;
 type gts3_rmtfs_device, dev_type;
 type gts3_modem_efs_block_device, dev_type;
 type gts3_tqftpserv_data_file, file_type, data_file_type;
+
+# /dev/rfkill (AOSP has no type for it)
+type gts3_rfkill_device, dev_type;
+
+# The USB controller's UDC attributes (AOSP's sysfs_udc is private)
+type gts3_sysfs_udc, fs_type, sysfs_type;
+
+# /vendor/firmware: the open firmware and the links into the tablet's own
+type gts3_firmware_file, vendor_file_type, file_type;

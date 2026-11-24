@@ -21,4 +21,10 @@ depmod -b "$W" "$V"
 rm -rf "$HERE/out/modules"
 mkdir -p "$HERE/out/modules"
 cp -a "$M" "$HERE/out/modules/$V"
+# The index ueventd reads (modalias_handling: modules for devices that appear
+# while Android runs): flat, in /vendor/lib/modules itself, with paths into
+# the version's tree
+mkdir -p "$HERE/out/modules-index"
+sed -e "s#^kernel/#$V/kernel/#" -e "s# kernel/# $V/kernel/#g" "$M/modules.dep" > "$HERE/out/modules-index/modules.dep"
+cp "$M/modules.alias" "$M/modules.softdep" "$HERE/out/modules-index/"
 echo "modules $V: $(find "$HERE/out/modules/$V" -name '*.ko' | wc -l)"

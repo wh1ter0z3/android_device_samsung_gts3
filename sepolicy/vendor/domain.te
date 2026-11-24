@@ -1,0 +1,23 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+
+# Drawing processes find the DRM devices' attributes (sysfs_gpu files, which
+# the platform lets them read) through the device tree's directories
+allow domain sysfs_gpu:dir search;
+
+# Every module the system uses is loaded before Android starts (gsi-init, the
+# vendor's list) and by ueventd for later devices; the kernel's own requests
+# for names that don't exist are expected
+dontaudit domain kernel:system module_request;
+
+# No ashmem in mainline Linux: libcutils (sys.use_memfd) shares memory through
+# memfds instead (fast message queues, codec and audio buffers, sensor
+# events). The platform labels a memfd with its creator's <domain>_tmpfs
+# only for some system domains; the rest (our HALs, mediaswcodec, ...) get
+# plain tmpfs, which their peers - and libcutils' own memfd check - must map.
+# memfds travel only as descriptors over binder; other tmpfs files stay
+# behind their owners and modes.
+allow domain tmpfs:file { getattr read write map ioctl };
+# ... including apps (which run with categories): as the platform's own
+# memfd types (appdomain_tmpfs, audioserver_tmpfs, ...) are
+typeattribute tmpfs mlstrustedobject;

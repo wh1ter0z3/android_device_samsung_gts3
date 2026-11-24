@@ -1,0 +1,9 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+
+# minigbm and Mesa look these up in every process that maps buffers or draws
+# (apps included); Mesa's options are vendor.mesa.<option>
+vendor.minigbm.                         u:object_r:vendor_gts3_graphics_prop:s0
+vendor.mesa.                            u:object_r:vendor_gts3_graphics_prop:s0
+# The V4L2 Codec2 components' limits (read by the media framework too)
+ro.vendor.v4l2_codec2.                  u:object_r:vendor_gts3_codec2_prop:s0

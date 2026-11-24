@@ -1,0 +1,2 @@
+# Lists /sys/class/backlight and /sys/class/leds
+allow hal_light_default sysfs:dir r_dir_perms;

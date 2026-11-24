@@ -1,0 +1,2 @@
+# The software KeyMint puts the serial number into attestations
+get_prop(hal_keymint_default, serialno_prop)

@@ -1,0 +1,3 @@
+# The software Gatekeeper also serves a shared secret (with KeyMint, for
+# keystore2), and AOSP ties that service to KeyMint servers
+hal_server_domain(hal_gatekeeper_default, hal_keymint)

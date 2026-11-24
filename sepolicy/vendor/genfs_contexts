@@ -1,0 +1,39 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+#
+# sysfs nodes of this board's devices (Linux's paths), so the platform's rules
+# for these types apply.
+
+# GPU (render node), display controller (MDP, DSI), virtual display (vkms)
+genfscon sysfs /devices/platform/soc@0/b00000.gpu                                    u:object_r:sysfs_gpu:s0
+genfscon sysfs /devices/platform/soc@0/900000.display-subsystem                      u:object_r:sysfs_gpu:s0
+genfscon sysfs /devices/faux/vkms                                                    u:object_r:sysfs_gpu:s0
+# Backlight (panel), touch key LEDs, torch
+genfscon sysfs /devices/platform/soc@0/900000.display-subsystem/994000.dsi/994000.dsi.0/backlight u:object_r:sysfs_leds:s0
+genfscon sysfs /devices/platform/i2c-touchkey/i2c-9/9-0020/leds                       u:object_r:sysfs_leds:s0
+genfscon sysfs /devices/platform/i2c-sm5705/i2c-8/8-0049/leds                         u:object_r:sysfs_leds:s0
+# Charger, fuel gauge, USB-C PD
+genfscon sysfs /devices/platform/i2c-sm5705/i2c-8/8-0049/power_supply                 u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc@0/75b6000.i2c/i2c-2/2-0071/power_supply          u:object_r:sysfs_batteryinfo:s0
+genfscon sysfs /devices/platform/soc@0/7579000.i2c/i2c-5/5-0033/power_supply          u:object_r:sysfs_batteryinfo:s0
+# The USB controller's UDC (state, speed): the gadget and health HALs
+genfscon sysfs /devices/platform/soc@0/6af8800.usb/6a00000.usb/udc                    u:object_r:gts3_sysfs_udc:s0
+# The SLPI (sensor hub) and its IIO sensors, for the sensors HAL
+genfscon sysfs /devices/platform/soc@0/1c00000.remoteproc                             u:object_r:sysfs_gts3_iio:s0
+# Wake-up sources (system_suspend reads their names and counters); the
+# platform labels the virtual ones. Prefixes: wakeupN's number varies, and
+# genfs matches the longest string prefix.
+genfscon sysfs /devices/platform/soc@0/1c00000.remoteproc/wakeup                      u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/9300000.remoteproc/wakeup                      u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/7579000.i2c/i2c-5/5-0033/wakeup                u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4a9000.thermal-sensor/wakeup                   u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4ad000.thermal-sensor/wakeup                   u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/400f000.spmi/spmi-0/0-00/400f000.spmi:pmic@0:rtc@6000/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/400f000.spmi/spmi-0/0-00/400f000.spmi:pmic@0:rtc@6000/rtc/rtc0/alarmtimer.1.auto/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/400f000.spmi/spmi-0/0-00/400f000.spmi:pmic@0:pon@800/400f000.spmi:pmic@0:pon@800:pwrkey/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/i2c-sm5705/i2c-8/8-0025/wakeup                       u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/gpio-keys/wakeup                                     u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/fingerprint/wakeup                                   u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/i2c-sm5705/i2c-8/8-0049/power_supply/sm5705-charger/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/75b6000.i2c/i2c-2/2-0071/power_supply/sm5705-battery/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/7579000.i2c/i2c-5/5-0033/power_supply/s2mm005-source-5-0033/wakeup u:object_r:sysfs_wakeup:s0

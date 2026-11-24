@@ -1,0 +1,11 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+
+vendor_public_prop(vendor_gts3_graphics_prop)
+vendor_public_prop(vendor_gts3_codec2_prop)
+get_prop(domain, vendor_gts3_graphics_prop)
+get_prop(domain, vendor_gts3_codec2_prop)
+
+# Set from /vendor/build.prop (by vendor_init)
+set_prop(vendor_init, vendor_gts3_graphics_prop)
+set_prop(vendor_init, vendor_gts3_codec2_prop)

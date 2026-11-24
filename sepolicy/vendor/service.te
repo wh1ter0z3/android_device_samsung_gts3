@@ -1,0 +1,4 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+
+type gts3_seh_service, hal_service_type, service_manager_type;

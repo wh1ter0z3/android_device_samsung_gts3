@@ -1,0 +1,7 @@
+# Our health HAL holds a wakelock while a computer is connected
+wakelock_use(hal_health_default)
+# seh-stubs (same domain): Samsung's display quality and thermal stand-ins
+add_service(hal_health_default, gts3_seh_service)
+hal_server_domain(hal_health_default, hal_thermal)
+# The UDC's state: connected to a computer or not
+r_dir_file(hal_health_default, gts3_sysfs_udc)
