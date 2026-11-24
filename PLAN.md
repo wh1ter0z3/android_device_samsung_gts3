@@ -48,7 +48,7 @@ Rules that don't change:
 | Keyboard cover (POGO) | works (#16 resume fix) | untested | nothing in the vendor; phase 1 check |
 | Backlight | works | works (our lights HAL) | lights HAL, phase 0 |
 | Video decode H.264 | works | works (hw, Codec2 V4L2) | codec2/, phase 0 |
-| Video decode HEVC, VP8, VP9 | work (#12 HEVC) | software only | add to the codec list, test; phase 2 |
+| Video decode HEVC, VP8, VP9 | work (#12 HEVC) | work (hw, bit-exact) | done |
 | Video encode H.264 | works | works (hw) | phase 0 |
 | Speakers (4) | work | work | AIDL audio HAL + mixer script, phase 0 |
 | Built-in mics | work | work | phase 0 |
@@ -121,7 +121,8 @@ Exit: each line below passes its VTS test on the tablet (section 5).
 - Sensors HAL over IIO (accel, gyro, mag, light), AIDL.
 - Audio: a gts3 module with routes (speaker/headphones, mic/headset mic),
   jack detection; Bluetooth audio.
-- HEVC/VP8/VP9 in the codec list, verified bit-exact as H.264 was.
+- HEVC/VP8/VP9 in the codec list, verified bit-exact as H.264 was: done
+  2026-11-24.
 - USB adb/MTP; Wi-Fi vendor HAL for hotspot and Wi-Fi Direct.
 - Kernel modules and firmware links made by this build (`standalone/`),
   retiring `mkvendor-standalone.sh`: done 2026-11-24.

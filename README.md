@@ -28,7 +28,7 @@ this kind; see NOTICE for what comes from it.
 | GPU | upstream Mesa 26.3 freedreno (EGL, GLES 3.1) |
 | Display | drm_hwcomposer (AIDL composer3) on MDP5 |
 | Buffers | minigbm, msm backend (allocator AIDL, mapper 5) |
-| Video | Venus through AOSP's v4l2_codec2, our AIDL service: H.264 decode and encode |
+| Video | Venus through AOSP's v4l2_codec2, our AIDL service: H.264, HEVC, VP9, VP8 decode (up to 4K), H.264 encode |
 | Audio | AIDL default HAL on the q6 card: speakers, built-in mics |
 | Wi-Fi | wpa_supplicant/hostapd on nl80211 (ath10k), no vendor Wi-Fi HAL |
 | Bluetooth | AIDL HAL on the HCI user channel (QCA6174) |
