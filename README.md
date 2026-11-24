@@ -37,7 +37,7 @@ this kind; see NOTICE for what comes from it.
 | Sensors | AOSP's AIDL multihal with our IIO sub-HAL (`hal/sensors`): accelerometer, gyroscope, magnetometer, light, from the SLPI |
 | Camera | libcamera 0.8.0 (Nura's patch series plus `camera/libcamera-patches/01xx`) with its Android HAL3 module under STMicroelectronics' AIDL provider: IMX258 rear (autofocus), S5K5E3 front; preview and JPEG together from one software-ISP stream (rear ~8 fps preview with a 13 MP JPEG stream, front ~14 fps) |
 | GNSS | our AIDL HAL (`hal/gnss`) on the modem DSP's QMI LOC service; Linaro's rmtfs and tqftpserv run the modem. NMEA and engine tested indoors; a fix at a window still to test |
-| USB | AOSP port HAL; adb/MTP/PTP gadget on configfs |
+| USB | AOSP port HAL; adb on a configfs gadget (MTP/PTP need a gadget HAL: to do); stays awake while a computer is connected, as stock |
 | Security | software KeyMint and Gatekeeper |
 | DRM | ClearKey |
 | OneUI | stand-ins for Samsung HALs its system_server waits for (`hal/samsung`) |

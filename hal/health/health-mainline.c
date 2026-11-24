@@ -23,6 +23,7 @@
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <linux/netlink.h>
 #include <poll.h>
 #include <pthread.h>
@@ -557,6 +558,66 @@ static binder_status_t no_transact(AIBinder *b, transaction_code_t c, const APar
 	return STATUS_UNKNOWN_TRANSACTION;
 }
 
+/*
+ * Plugged into a computer, the tablet stays awake, as stock does (Qualcomm's
+ * USB driver holds a wakelock there): the mainline USB controller drops off
+ * the bus while the system sleeps, so adb or an MTP copy would stop with the
+ * screen off. Held only while a USB host port is connected (not a charger)
+ * and a host has configured the gadget, so a charger that looks like a
+ * computer port doesn't keep the tablet awake. Once held, it stays while the
+ * port is connected and the gadget is back within a minute (adbd restarting,
+ * a switch to MTP take it down for a moment; letting go then put the tablet
+ * to sleep at once). Returns whether a USB host port is connected (then the
+ * state is checked every few seconds: the UDC's state sends no uevent).
+ */
+static bool usb_host_wakelock(void)
+{
+	static int held = 0;
+	static struct timespec gone;	/* since when not configured, while held */
+	struct timespec now;
+	struct health_info h;
+	char st[32] = "";
+	int want, fd;
+	DIR *d;
+	struct dirent *e;
+
+	memset(&h, 0, sizeof(h));
+	read_health(&h);
+	if (h.usb && (d = opendir("/sys/class/udc"))) {
+		while ((e = readdir(d)))
+			if (e->d_name[0] != '.') {
+				char path[300];
+				snprintf(path, sizeof(path), "/sys/class/udc/%s", e->d_name);
+				read_str(path, "state", st, sizeof(st));
+				break;
+			}
+		closedir(d);
+	}
+	want = h.usb && !strncmp(st, "configured", 10);
+	clock_gettime(CLOCK_BOOTTIME, &now);
+	if (want || !held || !h.usb) {
+		gone.tv_sec = 0;
+	} else {
+		if (!gone.tv_sec)
+			gone = now;
+		want = now.tv_sec - gone.tv_sec < 60;
+	}
+	if (want != held) {
+		fd = open(want ? "/sys/power/wake_lock" : "/sys/power/wake_unlock", O_WRONLY | O_CLOEXEC);
+		if (fd < 0) {
+			LOGE("wakelock: %s (the service needs group wakelock)", strerror(errno));
+		} else {
+			if (write(fd, "gts3_usb_host", 13) != 13)
+				LOGE("wakelock: %s", strerror(errno));
+			close(fd);
+		}
+		held = want;
+		LOGI("%s: %s", want ? "connected to a computer, staying awake" : "no computer, sleep allowed",
+		     st[0] ? st : "no USB host");
+	}
+	return h.usb;
+}
+
 /* power_supply uevents (and once a minute anyway) push updates to callbacks */
 static void uevent_loop(void)
 {
@@ -574,10 +635,11 @@ static void uevent_loop(void)
 	pfd.events = POLLIN;
 	for (;;) {
 		bool power = false;
+		int wait = usb_host_wakelock() ? 5000 : 60000;
 
 		if (fd < 0) {
-			sleep(60);
-		} else if (poll(&pfd, 1, 60000) > 0) {
+			sleep(wait / 1000);
+		} else if (poll(&pfd, 1, wait) > 0) {
 			ssize_t n = recv(fd, buf, sizeof(buf) - 1, 0);
 
 			if (n <= 0)
