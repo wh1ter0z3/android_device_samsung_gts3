@@ -1,0 +1,71 @@
+//
+// Copyright (C) 2026 The gts3lwifi-mainline project
+// SPDX-License-Identifier: Apache-2.0
+//
+// What gsi-init's standalone mode (no pmOS on the tablet) takes from the
+// vendor image; standalone.mk lists the rest (firmware, kernel modules).
+// gts3-bdaddr is in gsi-init's own ramdisk: it runs before Android, and Soong
+// links no static vendor programs.
+
+// gsi-init's debug shell on TCP port 23 (USB network link)
+sh_binary {
+    name: "gsi-login",
+    src: "gsi-login",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "gts3-modprobe.conf",
+    src: "gts3.conf",
+    filename: "gts3.conf",
+    relative_install_path: "modprobe.d",
+    vendor: true,
+}
+
+// The static busybox fetch.sh downloads (Alpine's busybox-static, GPL-2.0):
+// gsi-init's shell scripts in Android and the modprobe it hands the kernel
+cc_prebuilt_binary {
+    name: "gts3-busybox",
+    stem: "busybox",
+    srcs: ["out/busybox"],
+    vendor: true,
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+// Mount points for the tablet's partitions with its own firmware, which the
+// links in links/ (gen-links.py) point into
+
+prebuilt_firmware {
+    name: "gts3-part-apnhlos",
+    src: "mountpoint.txt",
+    filename: "README",
+    relative_install_path: ".part/apnhlos",
+    vendor: true,
+}
+
+prebuilt_firmware {
+    name: "gts3-part-modem",
+    src: "mountpoint.txt",
+    filename: "README",
+    relative_install_path: ".part/modem",
+    vendor: true,
+}
+
+prebuilt_firmware {
+    name: "gts3-part-system",
+    src: "mountpoint.txt",
+    filename: "README",
+    relative_install_path: ".part/system",
+    vendor: true,
+}
+
+prebuilt_firmware {
+    name: "gts3-part-efs",
+    src: "mountpoint.txt",
+    filename: "README",
+    relative_install_path: ".part/efs",
+    vendor: true,
+}

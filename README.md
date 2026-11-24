@@ -44,9 +44,7 @@ this kind; see NOTICE for what comes from it.
 
 To do, each tested on the tablet before it goes in: the hall sensor (cover),
 headphone/headset routing, Bluetooth audio, camera speed (a GPU software ISP) and rotation check, Vulkan (turnip on a5xx),
-deep sleep, SELinux enforcing (vendor policy for all of the above), kernel
-modules and firmware links from this build instead of
-`gsi/tools/mkvendor-standalone.sh`.
+deep sleep, SELinux enforcing (vendor policy for all of the above).
 
 ## Building
 
@@ -59,13 +57,19 @@ mkdir -p .repo/local_manifests && cp <this tree>/manifests/gts3.xml .repo/local_
 repo sync -c -j8 --no-tags
 mkdir -p device/samsung && cp -a <this tree> device/samsung/gts3
 device/samsung/gts3/patches/apply.sh
+device/samsung/gts3/standalone/fetch.sh
+device/samsung/gts3/standalone/import-modules.sh linux-postmarketos-qcom-msm8996-<version>.apk
 source build/envsetup.sh
 lunch aosp_gts3-bp1a-userdebug
 m vendorimage
 ```
 
-`out/target/product/gts3/vendor.img`, then `gsi/tools/mkvendor-standalone.sh`
-for the kernel modules and the firmware links of one kernel build.
+`out/target/product/gts3/vendor.img` (sparse; `simg2img` gives the raw image
+the installer takes). It holds what gsi-init needs on a tablet without pmOS
+(`standalone/`): the kernel's modules of the package given to
+`import-modules.sh` (the same kernel as the boot image), the open firmware and
+a static busybox pinned in `standalone/lock.txt`, gts3-bdaddr and the links to
+the tablet's own firmware on its partitions.
 
 First-build checks (unknowns until the tree has been built once):
 - upstream Mesa beside AOSP's `external/mesa3d` (gfxstream subset, no name

@@ -123,9 +123,8 @@ Exit: each line below passes its VTS test on the tablet (section 5).
   jack detection; Bluetooth audio.
 - HEVC/VP8/VP9 in the codec list, verified bit-exact as H.264 was.
 - USB adb/MTP; Wi-Fi vendor HAL for hotspot and Wi-Fi Direct.
-- Kernel modules and firmware links made by this build
-  (`BOARD_VENDOR_KERNEL_MODULES`, symlink modules), retiring
-  `mkvendor-standalone.sh`.
+- Kernel modules and firmware links made by this build (`standalone/`),
+  retiring `mkvendor-standalone.sh`: done 2026-11-24.
 - #20 (GPU huge pages) and #21 (battery temperature) in the Android kernel.
 
 ### Phase 3: standby and location

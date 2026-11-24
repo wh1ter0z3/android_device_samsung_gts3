@@ -1,0 +1,18 @@
+# What fetch.sh downloads for the vendor image's standalone parts, pinned:
+# <sha256> <file in out/> <url>
+# Open source and redistributable only: linux-firmware (licences in its
+# WHENCE), wireless-regdb, Alpine's static busybox (GPL-2.0, source in Alpine's
+# aports at the same version).
+04d3bad5efa3f9fbe3ba53fd3e25fa9b0585ed227eea8111303b4e08861f979d firmware/ath10k/QCA6174/hw3.0/firmware-6.bin https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/ath10k/QCA6174/hw3.0/firmware-6.bin?h=20261019
+66e83dde1c9af535df1fcd17c72971a96a263357300e921b358d35a353227d60 firmware/ath10k/QCA6174/hw3.0/board-2.bin https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/ath10k/QCA6174/hw3.0/board-2.bin?h=20261019
+1a8d225818b46986fc4f615594fbe448fa820618590d6902c8f844bb37cda667 firmware/ath10k/QCA6174/hw3.0/board-generic.bin https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/ath10k/QCA6174/hw3.0/board.bin?h=20261019
+8ce5c6ea0542bf4aac31fc3ae16a39792ad22d0eae4543063fac56fb3380f021 firmware/ath10k/QCA6174/hw3.0/notice_ath10k_firmware-6.txt https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/ath10k/QCA6174/hw3.0/notice_ath10k_firmware-6.txt?h=20261019
+7ac5eabe5775b8e031c2fd8c74476c8fd56a87d974d4d038aa32b58f542030b1 firmware/qca/rampatch_00440302.bin https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/qca/rampatch_00440302.bin?h=20261019
+603f4810186aad88229d90ea1e844b5f6f5114dc69346b400995c722e62a8e06 firmware/qca/nvm_00440302.bin https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/qca/nvm_00440302.bin?h=20261019
+7ab3cd917e1f875f6a8387f8bc5efcf11ce9c88542ef2fc3cbda7d4b7b163286 firmware/qcom/a530_pfp.fw https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/qcom/a530_pfp.fw?h=20261019
+6419f35956ec7307af83723fedfba752520bacd8389eda0d0120e185e4cb1d3f firmware/qcom/a530_pm4.fw https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/qcom/a530_pm4.fw?h=20261019
+3124b0c8cf84fd6db5cb063b37c51386dc64b5416c4ba2713e12106d9ffa5daf firmware/qcom/a530v3_gpmu.fw2 https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/qcom/a530v3_gpmu.fw2?h=20261019
+5560f4f0fdac7d1bb2adf8d4d083f39e3bee5ba55192feadadc091df55a813eb firmware/regulatory.db https://git.kernel.org/pub/scm/linux/kernel/git/wens/wireless-regdb.git/plain/regulatory.db?h=master-2025-10-07
+5dd27969661bed1e021ce435f535a53f201705bda14c2dba0db6353d1cdc6fff firmware/regulatory.db.p7s https://git.kernel.org/pub/scm/linux/kernel/git/wens/wireless-regdb.git/plain/regulatory.db.p7s?h=master-2025-10-07
+0dd59e46f1e5d33d112236b17cb6de9d8f46fbf8fd09685cb474eb70a55f4da1 firmware/WHENCE.linux-firmware https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/WHENCE?h=20261019
+6f3126d3bda66027688dc8653f55c0966c342740967739d0486fd69b5106b6ad busybox-static.apk https://dl-cdn.alpinelinux.org/alpine/v3.25/main/aarch64/busybox-static-1.38.0-r8.apk

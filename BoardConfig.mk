@@ -42,9 +42,8 @@ BOARD_USES_RECOVERY_AS_BOOT := false
 # --- Images ---
 # 1 GiB: the size of the vendor partition of the Treble layout
 # (docs/partitions.md), so the same image can be flashed there; until then
-# gsi-init loop-mounts it from the userdata partition (unsparsed). ext4, so
-# tools/mkvendor-standalone.sh can still add the kernel modules and the
-# firmware links of one kernel build after it.
+# gsi-init loop-mounts it from the userdata partition (unsparsed). ext4:
+# mountable read-write, for tests on the tablet.
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_PARTITION_SIZE := 1073741824
 TARGET_COPY_OUT_VENDOR := vendor
@@ -57,6 +56,11 @@ TARGET_USERIMAGES_USE_EXT4 := true
 # override. (From SamuraiArtem's j5xnlte tree, where Android 15-17 GSIs boot on
 # the same scheme.)
 BOARD_API_LEVEL_PROP_OVERRIDE := 34
+
+# The kernel's modules go in with PRODUCT_COPY_FILES (standalone/standalone.mk),
+# in depmod's own layout under lib/modules/<version>/ for busybox's modprobe;
+# AOSP's BOARD_VENDOR_KERNEL_MODULES flattens them. Modules are ELF files.
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 
 # --- VINTF ---
 DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/vintf/manifest.xml

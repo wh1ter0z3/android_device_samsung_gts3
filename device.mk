@@ -5,8 +5,8 @@
 # The vendor image of the Galaxy Tab S3 on the mainline kernel. Rules:
 #  - open source only: nothing from Samsung or Qualcomm is built in. The
 #    tablet's own firmware is read at boot from its own partitions (gsi-init
-#    mounts them under /vendor/firmware/.part, tools/mkvendor-standalone.sh
-#    adds the links and the kernel's modules after this build);
+#    mounts them under /vendor/firmware/.part; standalone/ makes the links and
+#    brings the kernel's modules and the open firmware);
 #  - for any unmodified system image (GSI): nothing here may rely on a change
 #    to the system side. Patches (patches/) touch vendor-side sources only;
 #  - each choice that a GSI forced is explained where it is made.
@@ -44,6 +44,9 @@ PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
 
 # 4 GB of RAM
 $(call inherit-product, frameworks/native/build/phone-xhdpi-4096-dalvik-heap.mk)
+
+# --- What gsi-init needs from the vendor image: modules, firmware, tools ---
+$(call inherit-product, $(DEVICE_PATH)/standalone/standalone.mk)
 
 # --- Board files ---
 PRODUCT_PACKAGES += \
