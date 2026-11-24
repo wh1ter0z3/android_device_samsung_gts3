@@ -43,7 +43,7 @@ index 5a43697..56bb103 100644
 +    if (proxy->profile->direction != PCM_OUT) {
 +        return;
 +    }
-+    if (!property_get_bool("ro.audio.alsa.silence_on_underrun", false)) {
++    if (!property_get_bool("ro.vendor.audio.alsa.silence_on_underrun", false)) {
 +        return;
 +    }
 +

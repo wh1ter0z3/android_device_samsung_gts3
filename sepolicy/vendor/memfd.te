@@ -1,0 +1,32 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+#
+# No ashmem in mainline Linux, so shared memory between a client and a
+# service is a memfd (fast message queues, buffer pools) labelled with its
+# creator's <domain>_tmpfs. With ashmem these are ashmem fds every domain may
+# use; here the other side needs the creator's memfds (binder refuses to pass
+# the descriptor otherwise: "translate fd failed").
+
+define(`gts3_memfd_peer', `
+allow $1 $2:file { getattr read write map ioctl };
+allowxperm $1 $2:file ioctl { 0x7701-0x770b };
+')
+
+# Codecs (ours and the platform's software ones): apps, the media server,
+# the camera server, system_server
+gts3_memfd_peer({ mediacodec mediaswcodec }, { appdomain_tmpfs mediaserver_tmpfs cameraserver_tmpfs system_server_tmpfs })
+# Audio HAL: the audio server; camera HAL: the camera server; power HAL
+# (hint sessions), sensors HAL (event queues): system_server; composer:
+# SurfaceFlinger
+gts3_memfd_peer(hal_audio_default, audioserver_tmpfs)
+gts3_memfd_peer(hal_camera_default, cameraserver_tmpfs)
+gts3_memfd_peer(hal_power_default, system_server_tmpfs)
+gts3_memfd_peer(hal_graphics_composer_default, surfaceflinger_tmpfs)
+# The media extractor's sample buffers (MediaBufferGroup): its clients -
+# apps (MediaExtractor), the media server (MediaPlayer, metadata)
+gts3_memfd_peer({ appdomain mediaserver }, mediaextractor_tmpfs)
+typeattribute mediaextractor_tmpfs mlstrustedobject;
+
+# Apps' memfds carry the app's categories; the services that map them run
+# without (as system_server_tmpfs already is)
+typeattribute appdomain_tmpfs mlstrustedobject;

@@ -1,0 +1,15 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+#
+# Platform domains that look at hardware they don't own; the answer they
+# get (no access) is the intended one, so keep the audit log for real faults.
+
+# InputReader looks for lights under each input device: the touch keys'
+# LED, which the lights HAL drives as the BUTTONS light
+dontaudit system_server sysfs_leds:file read;
+# The sensors HAL scans every IIO device's name (/sys/bus/iio/devices); ours
+# are the SLPI's, the rest are the PMIC's ADC channels
+dontaudit hal_sensors_default sysfs:file read;
+# The zygote reads vendor properties while preloading, as the platform's
+# apps, boot animation and SurfaceFlinger do (dontaudited there too)
+dontaudit zygote vendor_default_prop:file read;

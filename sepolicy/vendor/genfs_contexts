@@ -12,6 +12,8 @@ genfscon sysfs /devices/faux/vkms                                               
 genfscon sysfs /devices/platform/soc@0/900000.display-subsystem/994000.dsi/994000.dsi.0/backlight u:object_r:sysfs_leds:s0
 genfscon sysfs /devices/platform/i2c-touchkey/i2c-9/9-0020/leds                       u:object_r:sysfs_leds:s0
 genfscon sysfs /devices/platform/i2c-sm5705/i2c-8/8-0049/leds                         u:object_r:sysfs_leds:s0
+# The MUIC's cable states (system_server's extcon observers)
+genfscon sysfs /devices/platform/i2c-sm5705/i2c-8/8-0025/extcon                       u:object_r:sysfs_extcon:s0
 # Charger, fuel gauge, USB-C PD
 genfscon sysfs /devices/platform/i2c-sm5705/i2c-8/8-0049/power_supply                 u:object_r:sysfs_batteryinfo:s0
 genfscon sysfs /devices/platform/soc@0/75b6000.i2c/i2c-2/2-0071/power_supply          u:object_r:sysfs_batteryinfo:s0

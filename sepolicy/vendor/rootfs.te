@@ -3,8 +3,10 @@
 
 # /proc/cmdline is gsi-init's file (the kernel's command line plus the
 # androidboot.* parameters lk2nd can't pass), bind-mounted from its ramdisk
-# before the policy is loaded (a context= mount is refused then), so it keeps
-# the rootfs label. init reads it; it only fails to chmod it. (misctrl and
-# kcmdlinectrl, private platform domains, can't read it: their MTE, page size
-# and binder options from misc stay unset.)
+# before the policy is loaded, so it starts with the ramdisk's label. Its
+# init.rc has init restorecon it first thing at early-init (file_contexts),
+# so that misctrl, kcmdlinectrl and the rest may read it as the kernel's.
+allow init proc_cmdline:file relabelto;
+allow proc_cmdline rootfs:filesystem associate;
+# (an older gsi-init without that: init reads it but can't chmod it)
 dontaudit init rootfs:file setattr;

@@ -18,6 +18,12 @@ dontaudit domain kernel:system module_request;
 # memfds travel only as descriptors over binder; other tmpfs files stay
 # behind their owners and modes.
 allow domain tmpfs:file { getattr read write map ioctl };
+# The platform lets every domain only a few ioctls on any filesystem's
+# files; libcutils asks a memfd for its ashmem size (ASHMEM_GET_SIZE, to
+# tell the kernel's memfds from ashmem) and gives up the queue when that is
+# refused instead of unsupported. The same ashmem ioctls the platform grants
+# on a domain's own <domain>_tmpfs
+allowxperm domain tmpfs:file ioctl { 0x7701-0x770b };
 # ... including apps (which run with categories): as the platform's own
 # memfd types (appdomain_tmpfs, audioserver_tmpfs, ...) are
 typeattribute tmpfs mlstrustedobject;
