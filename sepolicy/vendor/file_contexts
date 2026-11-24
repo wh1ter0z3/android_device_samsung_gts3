@@ -8,6 +8,7 @@
 
 /vendor/bin/hw/android\.hardware\.health-service\.gts3                       u:object_r:hal_health_default_exec:s0
 /vendor/bin/hw/android\.hardware\.lights-service\.gts3                       u:object_r:hal_light_default_exec:s0
+/vendor/bin/hw/android\.hardware\.usb\.gadget-service\.gts3                   u:object_r:hal_usb_gadget_default_exec:s0
 /vendor/bin/hw/vendor\.samsung\.hardware\.seh-stubs                          u:object_r:hal_health_default_exec:s0
 /vendor/bin/hw/android\.hardware\.security\.keymint-service\.nonsecure       u:object_r:hal_keymint_default_exec:s0
 /vendor/bin/hw/android\.hardware\.media\.c2-service-v4l2                     u:object_r:mediacodec_exec:s0

@@ -1,0 +1,8 @@
+# Always running: its VINTF entry makes system_server wait for it. It changes
+# USB only when gsi-init leaves USB to Android (androidboot.gsi.usb=android),
+# on the gadget init.gts3.usb.rc makes.
+service vendor.usb-gadget-gts3 /vendor/bin/hw/android.hardware.usb.gadget-service.gts3
+    class hal
+    user system
+    group system shell mtp
+    file /dev/kmsg w

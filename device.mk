@@ -204,14 +204,16 @@ PRODUCT_PACKAGES += \
     com.android.hardware.drm.clearkey
 
 # --- USB ---
-# Port HAL: the AOSP one (the Tab S3 has a USB-C port class). No gadget HAL:
-# the framework's legacy path drives our configfs gadget (init.gts3.usb.rc).
+# Port HAL: the AOSP one (the Tab S3 has a USB-C port class). Gadget HAL: ours
+# (usb/gadget), on the configfs gadget of init.gts3.usb.rc: adb, MTP, PTP,
+# MIDI, tethering (NCM). No USB accessory mode: a mainline kernel has no
+# accessory function, so the feature isn't declared.
 PRODUCT_PACKAGES += \
-    android.hardware.usb-service.example
+    android.hardware.usb-service.example \
+    android.hardware.usb.gadget-service.gts3
 
 PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml \
-    frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml
+    frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml
 
 # --- Power ---
 PRODUCT_PACKAGES += \
