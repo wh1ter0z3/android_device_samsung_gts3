@@ -85,3 +85,5 @@
 /proc/cmdline                                       u:object_r:proc_cmdline:s0
 # Pixel's libperfmgr power HAL (power/powerhint.json)
 /vendor/bin/hw/android\.hardware\.power-service\.pixel-libperfmgr  u:object_r:hal_power_default_exec:s0
+/vendor/bin/gts3-clockd\.sh                                                 u:object_r:gts3_clockd_exec:s0
+/data/vendor/gts3(/.*)?                                                     u:object_r:gts3_clock_data_file:s0

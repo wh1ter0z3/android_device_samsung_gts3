@@ -42,6 +42,8 @@ on boot
     start vendor.gts3-audio-init
 
 on post-fs-data
+    # The clock's offset from the RTC (bin/gts3-clockd.sh, read by gsi-init)
+    mkdir /data/vendor/gts3 0770 system system
     # Wi-Fi's directories: Android 16 GSIs leave them to the vendor, and
     # without them wpa_supplicant can't write its configuration.
     mkdir /data/vendor/wifi 0770 wifi wifi
@@ -94,3 +96,14 @@ service vendor.watchdogd /system/bin/watchdogd 10 20
     class core
     oneshot
     seclabel u:r:watchdogd:s0
+
+# The clock across reboots: stores the offset from the RTC once Android's
+# time is set (bin/gts3-clockd.sh)
+service vendor.gts3-clockd /vendor/bin/gts3-clockd.sh
+    class late_start
+    user system
+    group system
+    disabled
+
+on property:sys.boot_completed=1
+    start vendor.gts3-clockd

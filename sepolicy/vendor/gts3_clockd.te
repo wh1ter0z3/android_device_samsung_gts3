@@ -1,0 +1,19 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+#
+# bin/gts3-clockd.sh: the offset from the RTC to the real time, kept in
+# /data/vendor/gts3 for gsi-init (the RTC itself can't be set)
+
+type gts3_clockd, domain;
+type gts3_clockd_exec, exec_type, vendor_file_type, file_type;
+type gts3_clock_data_file, file_type, data_file_type;
+
+init_daemon_domain(gts3_clockd)
+
+allow gts3_clockd vendor_shell_exec:file rx_file_perms;
+allow gts3_clockd vendor_toolbox_exec:file rx_file_perms;
+allow gts3_clockd sysfs_rtc:dir r_dir_perms;
+allow gts3_clockd sysfs_rtc:file r_file_perms;
+allow gts3_clockd gts3_clock_data_file:dir rw_dir_perms;
+allow gts3_clockd gts3_clock_data_file:file create_file_perms;
+allow vendor_init gts3_clock_data_file:dir create_dir_perms;

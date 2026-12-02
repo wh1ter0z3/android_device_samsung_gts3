@@ -57,7 +57,8 @@ PRODUCT_PACKAGES += \
     init.gts3.rc \
     init.gts3.usb.rc \
     ueventd.gts3.rc \
-    gts3-audio-init
+    gts3-audio-init \
+    gts3-clockd
 
 # Wi-Fi service settings: country from the access points around, random MAC
 # per network (overlay/WifiResources)

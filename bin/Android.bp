@@ -9,3 +9,10 @@ sh_binary {
     filename: "gts3-audio-init.sh",
     vendor: true,
 }
+
+sh_binary {
+    name: "gts3-clockd",
+    src: "gts3-clockd.sh",
+    filename: "gts3-clockd.sh",
+    vendor: true,
+}
