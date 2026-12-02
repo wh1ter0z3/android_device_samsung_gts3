@@ -7,3 +7,5 @@ vendor.minigbm.                         u:object_r:vendor_gts3_graphics_prop:s0
 vendor.mesa.                            u:object_r:vendor_gts3_graphics_prop:s0
 # The V4L2 Codec2 components' limits (read by the media framework too)
 ro.vendor.v4l2_codec2.                  u:object_r:vendor_gts3_codec2_prop:s0
+# The power HAL's state (Pixel's libperfmgr HAL)
+vendor.powerhal.                        u:object_r:vendor_power_prop:s0

@@ -26,6 +26,9 @@ on late-fs
     mount_all /vendor/etc/fstab.${ro.hardware} --late
 
 on boot
+    # The power HAL applies powerhint.json once this is set
+    setprop vendor.powerhal.init 1
+
     # MSM8996: CPUs 0-1 are the low-power pair, 2-3 the fast pair. Background
     # work stays on the slow pair; AOSP's init.rc only copies all CPUs into
     # every group and leaves the split to the vendor.

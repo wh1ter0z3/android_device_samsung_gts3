@@ -19,7 +19,9 @@ DEVICE_PATH := device/samsung/gts3
 PRODUCT_SOONG_NAMESPACES += \
     $(DEVICE_PATH) \
     external/v4l2_codec2 \
-    device/linaro/dragonboard
+    device/linaro/dragonboard \
+    hardware/google/interfaces \
+    hardware/google/pixel
 
 # --- Treble level ---
 # Shipping API 33 and a VNDK version of 34, with an Android 15 build: what lets
@@ -225,8 +227,15 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml
 
 # --- Power ---
+# Pixel's libperfmgr power HAL with our boosts (power/powerhint.json): the
+# CPU clusters' floor on touch and app launch, the GPU's on heavy rendering,
+# caps for battery saver and sustained performance, as Qualcomm's perf
+# daemon did on the stock firmware
 PRODUCT_PACKAGES += \
-    android.hardware.power-service.example
+    android.hardware.power-service.pixel-libperfmgr \
+    pixel-power-ext-V1-ndk
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
 
 # No HIDL CAS service (it can't register here and crash-loops): dead-hidl/
 PRODUCT_PACKAGES += \

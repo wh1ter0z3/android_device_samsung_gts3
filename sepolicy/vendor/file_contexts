@@ -83,3 +83,5 @@
 
 # gsi-init's /proc/cmdline (a ramdisk file, see rootfs.te): init relabels it
 /proc/cmdline                                       u:object_r:proc_cmdline:s0
+# Pixel's libperfmgr power HAL (power/powerhint.json)
+/vendor/bin/hw/android\.hardware\.power-service\.pixel-libperfmgr  u:object_r:hal_power_default_exec:s0
