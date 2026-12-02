@@ -1,0 +1,11 @@
+{
+  "Sensors": [
+    { "Name": "cpu0-thermal", "Type": "CPU", "Multiplier": 0.001 },
+    { "Name": "cpu1-thermal", "Type": "CPU", "Multiplier": 0.001 },
+    { "Name": "cpu2-thermal", "Type": "CPU", "Multiplier": 0.001 },
+    { "Name": "cpu3-thermal", "Type": "CPU", "Multiplier": 0.001 },
+    { "Name": "gpu-top-thermal", "Type": "GPU", "Multiplier": 0.001 },
+    { "Name": "gpu-bottom-thermal", "Type": "GPU", "Multiplier": 0.001 },
+    { "Name": "pm8994-thermal", "Type": "UNKNOWN", "Multiplier": 0.001 }
+  ]
+}

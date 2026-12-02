@@ -28,6 +28,8 @@ on late-fs
 on boot
     # The power HAL applies powerhint.json once this is set
     setprop vendor.powerhal.init 1
+    # The thermal HAL starts once this is set (it finds the zones itself)
+    setprop vendor.thermal.link_ready 1
 
     # MSM8996: CPUs 0-1 are the low-power pair, 2-3 the fast pair. Background
     # work stays on the slow pair; AOSP's init.rc only copies all CPUs into

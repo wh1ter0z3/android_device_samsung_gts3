@@ -245,6 +245,17 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
 
+# --- Thermal ---
+# Pixel's thermal HAL with our sensors (thermal/thermal_info_config.json):
+# the CPU, GPU and PMIC zones, for Android's temperature readings. The
+# kernel's own trip points throttle the CPUs and the GPU, and Android shuts
+# down at a critical battery temperature by itself (the health HAL's). The
+# battery has no thermal zone (hwmon only), so there is no skin estimate.
+PRODUCT_PACKAGES += \
+    android.hardware.thermal-service.pixel
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/thermal/thermal_info_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal_info_config.json
+
 # No HIDL CAS service (it can't register here and crash-loops): dead-hidl/
 PRODUCT_PACKAGES += \
     gts3-dead-hidl-overrides
