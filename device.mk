@@ -51,10 +51,16 @@ $(call inherit-product, $(DEVICE_PATH)/standalone/standalone.mk)
 # --- Board files ---
 PRODUCT_PACKAGES += \
     fstab.gts3 \
+    fstab.gts3sd \
     init.gts3.rc \
     init.gts3.usb.rc \
     ueventd.gts3.rc \
     gts3-audio-init
+
+# Wi-Fi service settings: country from the access points around, random MAC
+# per network (overlay/WifiResources)
+PRODUCT_PACKAGES += \
+    Gts3WifiResourcesOverlay
 
 # 2048x1536 on 9.7 in. Larger timeouts: four Kryo cores and eMMC take longer
 # than the framework's defaults for a big GSI's first boot (its package scan
@@ -143,9 +149,12 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/audio/surround_sound_configuration_5_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/surround_sound_configuration_5_0.xml
 
 # Speakers on PCM 0 (MultiMedia1 -> both speaker pairs), built-in mics on
-# PCM 2 (MultiMedia3 <- main and sub mic): the device ports' addresses.
+# PCM 2 (MultiMedia3 <- main and sub mic): the speakers' port address, and
+# for the mics a property (the HAL gives built-in mics the address "bottom",
+# which the framework's mic selection needs).
 # 40 ms periods: shorter ones underran before the ADSP took its first buffer.
 PRODUCT_VENDOR_PROPERTIES += \
+    ro.vendor.audio.primary.mic_address=CARD_0_DEV_2 \
     persist.vendor.audio.primary.latency_ms=40 \
     ro.vendor.audio.alsa.silence_on_underrun=true
 

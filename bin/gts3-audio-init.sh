@@ -6,9 +6,9 @@
 # speaker amplifiers), from postmarketOS's UCM profile
 # (Samsung/gts3lwifi/HiFi.conf), as the tinyhal setup had them:
 #   playback PCM 0: MultiMedia1 -> PRIMARY_TDM_RX_0 (bottom pair) and
-#                   QUAT_TDM_RX_0 (top pair); DAC Volume 255 is 0 dB in
-#                   0.5 dB steps, 15 dB below full scale (no speaker
-#                   protection in use), the rest in software
+#                   QUAT_TDM_RX_0 (top pair); DAC Volume 255 is 0 dB (0.5 dB
+#                   steps), as postmarketOS has it: 225 (-15 dB) was too quiet
+#                   at full volume; the rest in software
 #   capture PCM 2:  MultiMedia3 <- SLIMBUS_0_TX <- AIF1_CAP <- SLIM TX0/TX1
 #                   <- DEC0/DEC1 <- AMIC3 (main mic) / AMIC4 (sub mic)
 # The SM-T825 has no top pair: those controls fail there, harmlessly.
@@ -21,10 +21,10 @@ set_ctl() { /vendor/bin/tinymix -D 0 "$1" "$2" > /dev/null 2>&1; }
 
 set_ctl "PRIMARY_TDM_RX_0 Audio Mixer MultiMedia1" 1
 set_ctl "QUAT_TDM_RX_0 Audio Mixer MultiMedia1" 1
-set_ctl "Top 1 DAC Volume" 225
-set_ctl "Top 2 DAC Volume" 225
-set_ctl "Bottom 1 DAC Volume" 225
-set_ctl "Bottom 2 DAC Volume" 225
+set_ctl "Top 1 DAC Volume" 255
+set_ctl "Top 2 DAC Volume" 255
+set_ctl "Bottom 1 DAC Volume" 255
+set_ctl "Bottom 2 DAC Volume" 255
 
 set_ctl "MultiMedia3 Mixer SLIMBUS_0_TX" 1
 set_ctl "AIF1_CAP Mixer SLIM TX0" 1
