@@ -30,3 +30,10 @@ typeattribute mediaextractor_tmpfs mlstrustedobject;
 # Apps' memfds carry the app's categories; the services that map them run
 # without (as system_server_tmpfs already is)
 typeattribute appdomain_tmpfs mlstrustedobject;
+
+# Audio shared memory between the framework's own processes (LineageOS 23.2,
+# Android 16 QPR2): AudioFlinger's track buffers and SoundPool's samples
+# (MemoryHeapBase) go both ways between audioserver, system_server and apps
+gts3_memfd_peer(audioserver, { system_server_tmpfs appdomain_tmpfs })
+gts3_memfd_peer({ system_server appdomain }, audioserver_tmpfs)
+typeattribute audioserver_tmpfs mlstrustedobject;

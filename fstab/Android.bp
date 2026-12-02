@@ -8,3 +8,9 @@ prebuilt_etc {
     src: "fstab.gts3",
     vendor: true,
 }
+
+prebuilt_etc {
+    name: "fstab.gts3sd",
+    src: "fstab.gts3sd",
+    vendor: true,
+}

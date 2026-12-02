@@ -183,3 +183,31 @@ xt_time
 xt_TPROXY
 xt_TRACE
 xt_u32
+# Android 16's own kernels have these built in (kernel r26, patch 0244): tc
+# for data saver and tethering, conntrack helpers, IPsec VTI and ciphers
+act_mirred
+act_police
+arptable_filter
+arpt_mangle
+chacha20poly1305
+cls_matchall
+cls_u32
+em_u32
+gre
+ifb
+ip6_vti
+ip_vti
+ipcomp6
+mip6
+nf_conntrack_amanda
+nf_conntrack_h323
+nf_conntrack_irc
+nf_conntrack_netbios_ns
+nf_conntrack_sane
+nf_nat_amanda
+nf_nat_h323
+nf_nat_irc
+sch_htb
+sch_tbf
+xcbc
+xfrm_ipcomp

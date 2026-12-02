@@ -1,0 +1,30 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+#
+# A GSI's own processes probing what this board doesn't have or doesn't give
+# them, all harmless when refused (Android 16 QPR2, LineageOS 23.2):
+# - vendor properties a platform process looks up and falls back from
+dontaudit { surfaceflinger zygote cameraserver } vendor_default_prop:file { getattr map open read };
+dontaudit system_server wifi_hal_prop:file { getattr map open read };
+# - services of other vendors' HALs (Qualcomm RIL audio, MediaTek, Samsung's
+#   vibrator extension) that LineageOS asks the service manager for
+dontaudit { system_server system_app cameraserver } default_android_service:service_manager find;
+# - statistics from nodes the platform reads elsewhere (the touch key LED
+#   through the input reader, zram in Settings)
+dontaudit system_server sysfs_leds:file { getattr open read };
+dontaudit system_app sysfs_zram:file { getattr open read };
+# - init.rc's debugfs tracing and eMMC ext_csd chown (debugfs is for
+#   debugging only), and its look at its own /proc entries
+dontaudit init debugfs_bootreceiver_tracing:dir { write add_name };
+dontaudit init debugfs_mmc:file setattr;
+dontaudit init self:capability sys_ptrace;
+dontaudit vendor_init self:capability2 block_suspend;
+# - gsi-init's /odm (a tmpfs, labelled before the policy is loaded): nothing
+#   of ours is in its etc/permissions (the board's features are the vendor's),
+#   and the platform forbids relabelling it to a vendor type
+dontaudit system_server tmpfs:dir { open read };
+
+# vold's helpers on a microSD card: blkid reads the kernel's filesystem list,
+# e2fsck searches the bootstrap libraries
+allow blkid_untrusted proc_filesystems:file { getattr open read };
+allow fsck_untrusted system_bootstrap_lib_file:dir search;

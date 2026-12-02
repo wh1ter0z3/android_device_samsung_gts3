@@ -22,6 +22,8 @@ genfscon sysfs /devices/platform/soc@0/7579000.i2c/i2c-5/5-0033/power_supply    
 genfscon sysfs /devices/platform/soc@0/6af8800.usb/6a00000.usb/udc                    u:object_r:gts3_sysfs_udc:s0
 # The SLPI (sensor hub) and its IIO sensors, for the sensors HAL
 genfscon sysfs /devices/platform/soc@0/1c00000.remoteproc                             u:object_r:sysfs_gts3_iio:s0
+# The PMIC's ADC (thermistors): the sensors HAL lists every IIO device
+genfscon sysfs /devices/platform/soc@0/400f000.spmi/spmi-0/0-00/400f000.spmi:pmic@0:adc@3100/iio:device0 u:object_r:sysfs_gts3_iio:s0
 # Wake-up sources (system_suspend reads their names and counters); the
 # platform labels the virtual ones. Prefixes: wakeupN's number varies, and
 # genfs matches the longest string prefix.
@@ -35,6 +37,7 @@ genfscon sysfs /devices/platform/soc@0/400f000.spmi/spmi-0/0-00/400f000.spmi:pmi
 genfscon sysfs /devices/platform/soc@0/400f000.spmi/spmi-0/0-00/400f000.spmi:pmic@0:pon@800/400f000.spmi:pmic@0:pon@800:pwrkey/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/i2c-sm5705/i2c-8/8-0025/wakeup                       u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/gpio-keys/wakeup                                     u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/6af8800.usb/6a00000.usb/wakeup                  u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/fingerprint/wakeup                                   u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/i2c-sm5705/i2c-8/8-0049/power_supply/sm5705-charger/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc@0/75b6000.i2c/i2c-2/2-0071/power_supply/sm5705-battery/wakeup u:object_r:sysfs_wakeup:s0

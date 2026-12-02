@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 The gts3lwifi-mainline project
+    SPDX-License-Identifier: Apache-2.0
+
+    The Wi-Fi service on the Galaxy Tab S3 (QCA6174, ath10k).
+-->
+<resources>
+    <!-- No modem to give a country: take it from the access points around
+         (their country element), as the stock firmware's region did for the
+         radio; without one the radio stays in the world domain, where 5 GHz
+         is passive scanning only -->
+    <bool translatable="false" name="config_wifiUpdateCountryCodeFromScanResultGeneric">true</bool>
+    <!-- ath10k changes its MAC address with the interface down: a random
+         address per network, Android's default privacy setting -->
+    <bool translatable="false" name="config_wifi_connected_mac_randomization_supported">true</bool>
+</resources>
