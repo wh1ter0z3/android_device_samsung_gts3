@@ -65,6 +65,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     Gts3WifiResourcesOverlay
 
+# Framework settings: the headphone jack through input events
+# (overlay/FrameworkRes)
+PRODUCT_PACKAGES += \
+    Gts3FrameworkResOverlay
+
 # 2048x1536 on 9.7 in. Larger timeouts: four Kryo cores and eMMC take longer
 # than the framework's defaults for a big GSI's first boot (its package scan
 # tripped the watchdog), and the vendor value is the one every GSI reads.
@@ -158,6 +163,8 @@ PRODUCT_COPY_FILES += \
 # 40 ms periods: shorter ones underran before the ADSP took its first buffer.
 PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.audio.primary.mic_address=CARD_0_DEV_2 \
+    ro.vendor.audio.primary.headphone_address=CARD_0_DEV_1 \
+    ro.vendor.audio.primary.headset_mic_address=CARD_0_DEV_3 \
     persist.vendor.audio.primary.latency_ms=40 \
     ro.vendor.audio.alsa.silence_on_underrun=true
 

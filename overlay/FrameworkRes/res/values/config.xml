@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 The gts3lwifi-mainline project
+    SPDX-License-Identifier: Apache-2.0
+
+    The framework on the Galaxy Tab S3.
+-->
+<resources>
+    <!-- The headphone jack: the WCD9335's jack detection is an input device
+         (SW_HEADPHONE_INSERT, SW_MICROPHONE_INSERT), there is no
+         /sys/class/switch/h2w -->
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
+</resources>

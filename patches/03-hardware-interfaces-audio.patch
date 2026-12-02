@@ -1,4 +1,3 @@
-ok
 diff --git a/audio/aidl/default/Android.bp b/audio/aidl/default/Android.bp
 index 967d0b9..062b961 100644
 --- a/audio/aidl/default/Android.bp
@@ -182,7 +181,7 @@ index 0b3e3ba..06e3d3a 100644
      return EXIT_FAILURE;  // should not reach
  }
 diff --git a/audio/aidl/default/primary/StreamPrimary.cpp b/audio/aidl/default/primary/StreamPrimary.cpp
-index 46e384e..416a46c 100644
+index 46e384e..c7f0cde 100644
 --- a/audio/aidl/default/primary/StreamPrimary.cpp
 +++ b/audio/aidl/default/primary/StreamPrimary.cpp
 @@ -26,6 +26,7 @@
@@ -287,18 +286,29 @@ index 46e384e..416a46c 100644
  }
  
  ndk::ScopedAStatus StreamPrimary::setConnectedDevices(const ConnectedDevices& devices) {
-@@ -151,7 +195,20 @@ ndk::ScopedAStatus StreamPrimary::setConnectedDevices(const ConnectedDevices& de
+@@ -151,7 +195,31 @@ ndk::ScopedAStatus StreamPrimary::setConnectedDevices(const ConnectedDevices& de
          const bool useStubDriver = devices.empty() || useStubStream(mIsInput, devices[0]);
          std::lock_guard l(mLock);
          mAlsaDeviceId = useStubDriver ? kStubDeviceId : getCardAndDeviceId(devices);
 +        // gts3: built-in mics always carry the address "bottom" or "back" (the
-+        // framework's mic selection needs those), so their PCM is a property
-+        if (!useStubDriver && mIsInput && mAlsaDeviceId == kDefaultCardAndDeviceId) {
-+            const std::string micAddress =
-+                    ::android::base::GetProperty("ro.vendor.audio.primary.mic_address", "");
-+            AlsaDeviceId micId;
-+            if (sscanf(micAddress.c_str(), "CARD_%d_DEV_%d", &micId.first, &micId.second) == 2) {
-+                mAlsaDeviceId = micId;
++        // framework's mic selection needs those) and an analog jack's devices
++        // none, so their PCMs are properties
++        if (!useStubDriver && !devices.empty() && mAlsaDeviceId == kDefaultCardAndDeviceId) {
++            const AudioDeviceType type = devices[0].type.type;
++            const char* prop = nullptr;
++            if (type == AudioDeviceType::IN_HEADSET) {
++                prop = "ro.vendor.audio.primary.headset_mic_address";
++            } else if (mIsInput) {
++                prop = "ro.vendor.audio.primary.mic_address";
++            } else if (type == AudioDeviceType::OUT_HEADSET ||
++                       type == AudioDeviceType::OUT_HEADPHONE) {
++                prop = "ro.vendor.audio.primary.headphone_address";
++            }
++            const std::string address =
++                    prop != nullptr ? ::android::base::GetProperty(prop, "") : "";
++            AlsaDeviceId id;
++            if (sscanf(address.c_str(), "CARD_%d_DEV_%d", &id.first, &id.second) == 2) {
++                mAlsaDeviceId = id;
 +            }
 +        }
      }
