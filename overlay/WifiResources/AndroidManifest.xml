@@ -8,7 +8,7 @@
     <application android:hasCode="false" />
     <overlay
         android:targetPackage="com.android.wifi.resources"
-        android:targetName="ServiceWifiResourcesConfig"
+        android:targetName="WifiCustomization"
         android:isStatic="true"
         android:priority="0" />
 </manifest>
