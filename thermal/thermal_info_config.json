@@ -6,6 +6,30 @@
     { "Name": "cpu3-thermal", "Type": "CPU", "Multiplier": 0.001 },
     { "Name": "gpu-top-thermal", "Type": "GPU", "Multiplier": 0.001 },
     { "Name": "gpu-bottom-thermal", "Type": "GPU", "Multiplier": 0.001 },
-    { "Name": "pm8994-thermal", "Type": "UNKNOWN", "Multiplier": 0.001 }
+    { "Name": "pm8994-thermal", "Type": "UNKNOWN", "Multiplier": 0.001 },
+    {
+      "Name": "sm5705-battery",
+      "Type": "BATTERY",
+      "HotThreshold": ["NAN", "NAN", "NAN", "NAN", "NAN", 58.0, 60.0],
+      "HotHysteresis": [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0],
+      "Multiplier": 0.001,
+      "Monitor": true,
+      "PollingDelay": 60000,
+      "PassiveDelay": 7000
+    },
+    {
+      "Name": "VIRTUAL-SKIN",
+      "Type": "SKIN",
+      "VirtualSensor": true,
+      "Formula": "MAXIMUM",
+      "Combination": ["sm5705-battery"],
+      "Coefficient": [1.0],
+      "HotThreshold": ["NAN", 42.0, 45.0, 48.0, 50.0, 54.0, 58.0],
+      "HotHysteresis": [0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+      "Multiplier": 0.001,
+      "Monitor": true,
+      "PollingDelay": 60000,
+      "PassiveDelay": 7000
+    }
   ]
 }

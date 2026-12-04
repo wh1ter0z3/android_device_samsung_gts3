@@ -247,10 +247,10 @@ PRODUCT_COPY_FILES += \
 
 # --- Thermal ---
 # Pixel's thermal HAL with our sensors (thermal/thermal_info_config.json):
-# the CPU, GPU and PMIC zones, for Android's temperature readings. The
-# kernel's own trip points throttle the CPUs and the GPU, and Android shuts
-# down at a critical battery temperature by itself (the health HAL's). The
-# battery has no thermal zone (hwmon only), so there is no skin estimate.
+# the CPU, GPU and PMIC zones, and the battery's (the power supply core's
+# zone, sm5705-battery), with a skin estimate from it for Android's thermal
+# status (warnings at 42 C, shutdown at 58 C). The kernel's own trip points
+# throttle the CPUs and the GPU.
 PRODUCT_PACKAGES += \
     android.hardware.thermal-service.pixel
 PRODUCT_COPY_FILES += \
