@@ -218,7 +218,7 @@ VENDOR_SECURITY_PATCH := 2025-03-05
 PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.boot_security_patch=2025-03-05
 
-# --- TrustZone: fingerprint, keymaster, gatekeeper (and later Widevine) ---
+# --- TrustZone: fingerprint, keymaster, gatekeeper, Widevine ---
 # The open parts: our libQSEEComAPI/libcpion on the mainline qseecom driver,
 # LineageOS's AIDL fingerprint HAL. Samsung's legacy HALs that run on top are
 # the tablet's own: tzkit/gts3-tzkit.sh adds them to the vendor image at
@@ -227,6 +227,7 @@ PRODUCT_VENDOR_PROPERTIES += \
 PRODUCT_PACKAGES += \
     libQSEEComAPI \
     libcpion \
+    libgts3efs \
     android.hardware.biometrics.fingerprint-service.samsung \
     android.hardware.keymaster@3.0-service.gts3 \
     android.hardware.gatekeeper@1.0-service.gts3 \

@@ -11,3 +11,6 @@ ro.vendor.v4l2_codec2.                  u:object_r:vendor_gts3_codec2_prop:s0
 vendor.powerhal.                        u:object_r:vendor_power_prop:s0
 # The thermal HAL's (Pixel's)
 vendor.thermal.                         u:object_r:vendor_thermal_prop:s0
+# qseecomd's (the tablet's TrustZone listeners)
+vendor.sys.listeners.                   u:object_r:vendor_gts3_tee_prop:s0
+vendor.sys.qseecomd.                    u:object_r:vendor_gts3_tee_prop:s0

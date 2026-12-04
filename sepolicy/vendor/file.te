@@ -20,3 +20,12 @@ type gts3_firmware_file, vendor_file_type, file_type;
 
 # The fingerprint sensor's control device (/dev/esfp0, kernel's etspi driver)
 type gts3_fp_device, dev_type;
+
+# The eMMC's RPMB, for the tablet's qseecomd
+type gts3_rpmb_device, dev_type;
+
+# Widevine's storage (/data/vendor/mediadrm: the device certificate, licenses)
+type gts3_mediadrm_data_file, file_type, data_file_type;
+
+# The eMMC's ssd partition (qseecomd's secure storage listener)
+type gts3_ssd_block_device, dev_type;

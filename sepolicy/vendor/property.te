@@ -19,3 +19,8 @@ set_prop(hal_power_default, vendor_power_prop)
 vendor_internal_prop(vendor_thermal_prop)
 set_prop(vendor_init, vendor_thermal_prop)
 set_prop(hal_thermal_default, vendor_thermal_prop)
+
+# qseecomd's "listeners registered" (vendor.sys.listeners.*), which the
+# TrustZone HALs wait for
+vendor_internal_prop(vendor_gts3_tee_prop)
+get_prop({ hal_drm_default hal_gatekeeper_default hal_keymaster_default hal_fingerprint_default }, vendor_gts3_tee_prop)

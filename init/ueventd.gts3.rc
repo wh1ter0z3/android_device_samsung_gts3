@@ -24,7 +24,7 @@ firmware_directories /vendor/firmware/
 /dev/uinput             0660    system      bluetooth
 /dev/tun                0660    system      vpn
 /dev/watchdog           0600    root        root
-/dev/qseecom            0660    system      system
+/dev/qseecom            0660    system      drmrpc
 
 # Backlight and the touch key LED for the lights HAL (runs as system)
 /sys/class/backlight/*  brightness  0664  system  system

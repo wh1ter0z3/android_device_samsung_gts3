@@ -1,0 +1,20 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+
+# The tablet's qseecomd (when tzkit installed it): the listeners TrustZone
+# apps call back into. RPMB and the ssd partition on the eMMC, files in
+# /data/vendor/tzstorage (AOSP's tee policy) and, read only, EFS (the
+# Widevine keybox; libgts3efs maps /efs to the mount under
+# /vendor/firmware/.part). Shared buffers from the qseecom DMA-BUF heap.
+allow tee gts3_rpmb_device:chr_file rw_file_perms;
+allow tee block_device:dir r_dir_perms;
+allow tee gts3_ssd_block_device:blk_file rw_file_perms;
+allow tee dmabuf_heap_device:dir r_dir_perms;
+allow tee dmabuf_heap_device:chr_file r_file_perms;
+allow tee gts3_firmware_file:dir search;
+allow tee efs_file:dir r_dir_perms;
+allow tee efs_file:file r_file_perms;
+set_prop(tee, vendor_gts3_tee_prop)
+# started as root (the eMMC's devices), then drops to system like on stock
+allow tee self:global_capability_class_set { setuid setgid };
+

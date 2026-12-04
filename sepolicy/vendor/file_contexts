@@ -97,4 +97,13 @@
 /vendor/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.samsung   u:object_r:hal_fingerprint_default_exec:s0
 /vendor/bin/hw/android\.hardware\.keymaster@3\.0-service\.gts3             u:object_r:hal_keymaster_default_exec:s0
 /vendor/bin/hw/android\.hardware\.gatekeeper@1\.0-service\.gts3            u:object_r:hal_gatekeeper_default_exec:s0
+# Widevine: the tablet's own HIDL service and qseecomd (TrustZone's file, RPMB
+# and time listeners), their storage
+/vendor/bin/hw/android\.hardware\.drm@1\.1-service\.widevine               u:object_r:hal_drm_default_exec:s0
+/vendor/bin/qseecomd                                                         u:object_r:tee_exec:s0
+/dev/mmcblk0rpmb                                                             u:object_r:gts3_rpmb_device:s0
+/data/vendor/tzstorage(/.*)?                                                 u:object_r:tee_data_file:s0
+/data/vendor/mediadrm(/.*)?                                                  u:object_r:gts3_mediadrm_data_file:s0
+/dev/block/platform/soc@0/7464900\.mmc/by-name/ssd                           u:object_r:gts3_ssd_block_device:s0
+/dev/block/bootdevice/by-name/ssd                                            u:object_r:gts3_ssd_block_device:s0
 /data/vendor/biometrics(/.*)?                                                u:object_r:fingerprint_vendor_data_file:s0

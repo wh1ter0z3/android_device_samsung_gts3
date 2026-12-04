@@ -1,0 +1,33 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+#
+# Installed by tzkit/gts3-tzkit.sh with the tablet's own Widevine (L1, on its
+# TrustZone app): the stock Android 9 HIDL service, 32-bit, with its own
+# libraries in /vendor/lib/widevine (our libQSEEComAPI and libcpion from
+# /vendor/lib), and qseecomd, whose listeners give the app its keybox (EFS),
+# RPMB and storage. They find their libraries through the DT_RUNPATH and
+# DT_NEEDED entries gts3-tzkit.sh gives them (init's domain transition
+# makes the linker ignore LD_LIBRARY_PATH and LD_PRELOAD).
+
+on post-fs-data
+    mkdir /data/vendor/tzstorage 0770 system system
+    mkdir /data/vendor/mediadrm 0770 media mediadrm
+    restorecon_recursive /data/vendor/tzstorage
+    restorecon_recursive /data/vendor/mediadrm
+
+# root like on stock: the RPMB and ssd listeners open the eMMC's devices
+service vendor.qseecomd /vendor/bin/qseecomd
+    class core
+    user root
+    group root system drmrpc
+
+service vendor.drm-widevine-hal-1-1 /vendor/bin/hw/android.hardware.drm@1.1-service.widevine
+    interface android.hardware.drm@1.0::ICryptoFactory widevine
+    interface android.hardware.drm@1.0::IDrmFactory widevine
+    interface android.hardware.drm@1.1::ICryptoFactory widevine
+    interface android.hardware.drm@1.1::IDrmFactory widevine
+    class hal
+    user media
+    group media mediadrm drmrpc system
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh

@@ -29,3 +29,15 @@ cc_library_shared {
     shared_libs: ["liblog"],
     cflags: ["-Wall", "-Werror", "-Wno-unused-parameter"],
 }
+
+// Linked into the tablet's qseecomd (tzkit adds it to its DT_NEEDED): /efs
+// (the Widevine keybox) to the read-only EFS mount under /vendor/firmware/.part
+cc_library_shared {
+    name: "libgts3efs",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["efs_shim.c"],
+    shared_libs: ["libdl"],
+    cflags: ["-Wall", "-Werror", "-Wno-unused-parameter", "-U_FORTIFY_SOURCE", "-D_FORTIFY_SOURCE=0"],
+}
+
