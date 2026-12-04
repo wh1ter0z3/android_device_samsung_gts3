@@ -1,7 +1,7 @@
 # Galaxy Tab S3 vendor (mainline kernel, Android 15)
 
 An open vendor image for the Galaxy Tab S3 (SM-T820 `gts3lwifi`, SM-T825
-`gts3llte`, MSM8996) on the mainline Linux kernel, for unmodified Android
+`gts3llte`, MSM8996) on the mainline Linux kernel 7.3, for unmodified Android
 system images (GSIs): AOSP/TrebleDroid, LineageOS, OneUI ports.
 
 - **Vendor only.** No boot, recovery or system image is built here: lk2nd and
