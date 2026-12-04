@@ -82,6 +82,9 @@ for f in $KM_HW; do get hw64 "vendor/lib64/hw/$f"; done
 for f in $WV_SYS; do get wv "lib/$f"; done
 for f in $WV_VENDOR; do get wv "vendor/lib/$f"; done
 get wvbin vendor/bin/hw/android.hardware.drm@1.1-service.widevine
+# Android 9's HIDL memory mapper (passthrough), for the shared buffers the
+# framework hands the plugin to decrypt
+get wvhw lib/hw/android.hidl.memory@1.0-impl.so
 for f in $QSD_VENDOR; do get qsd "vendor/lib64/$f"; done
 for f in $QSD_SYS; do get qsd "lib64/$f"; done
 get qsdbin vendor/bin/qseecomd
@@ -90,7 +93,12 @@ get qsdbin vendor/bin/qseecomd
 # linker ignore LD_LIBRARY_PATH and LD_PRELOAD, so Widevine's and qseecomd's
 # own library directories go into their DT_RUNPATH, and qseecomd gets our
 # libgts3efs (/efs for its file listener) as its first DT_NEEDED.
-for f in "$W"/wv/* "$W"/wvbin/*; do "$PATCHELF" --set-rpath /vendor/lib/widevine "$f"; done
+for f in "$W"/wv/* "$W"/wvbin/* "$W"/wvhw/*; do "$PATCHELF" --set-rpath /vendor/lib/widevine "$f"; done
+# The service's Android 9 libhidltransport looks for passthrough HALs (the
+# memory mapper) in /vendor/lib/hw, where our vendor's own Android 15 mapper
+# is; its copy looks in /vendor/lib/wv instead (same length), where Android
+# 9's goes.
+perl -0777 -pi -e '$n = s|/vendor/lib/hw/|/vendor/lib/wv/|g; die "libhidltransport: no /vendor/lib/hw/\n" unless $n' "$W/wv/libhidltransport.so"
 for f in "$W"/qsd/* "$W"/qsdbin/*; do "$PATCHELF" --set-rpath /vendor/lib64/qseecomd "$f"; done
 "$PATCHELF" --add-needed libgts3efs.so "$W/qsdbin/qseecomd"
 
@@ -124,6 +132,8 @@ for f in "$W"/hw64/*; do put "$f" /lib64/hw vendor_file; done
 mkd /lib/widevine
 for f in "$W"/wv/*; do put "$f" /lib/widevine vendor_file; done
 put "$W/wvbin/android.hardware.drm@1.1-service.widevine" /bin/hw hal_drm_default_exec 0100755 2000
+mkd /lib/wv
+for f in "$W"/wvhw/*; do put "$f" /lib/wv vendor_file; done
 mkd /lib64/qseecomd
 for f in "$W"/qsd/*; do put "$f" /lib64/qseecomd vendor_file; done
 put "$W/qsdbin/qseecomd" /bin tee_exec 0100755 2000

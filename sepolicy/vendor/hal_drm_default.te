@@ -13,3 +13,6 @@ vndbinder_use(hal_drm_default)
 allow hal_drm_default gts3_mediadrm_data_file:dir create_dir_perms;
 allow hal_drm_default gts3_mediadrm_data_file:file create_file_perms;
 
+
+# our drm@1.2 shim (hal/drmshim) is a client of Samsung's service, both here
+binder_call(hal_drm_default, hal_drm_default)

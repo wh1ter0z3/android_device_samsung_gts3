@@ -1,0 +1,24 @@
+//
+// Copyright (C) 2026 The gts3lwifi-mainline project
+// SPDX-License-Identifier: Apache-2.0
+//
+// drm@1.2 factory in front of the tablet's own Widevine service (service.cpp
+// says why). The rc and the VINTF fragment come from tzkit/ with Widevine.
+//
+
+cc_binary {
+    name: "android.hardware.drm@1.2-service.gts3-widevine",
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: ["service.cpp"],
+    shared_libs: [
+        "android.hardware.drm@1.0",
+        "android.hardware.drm@1.1",
+        "android.hardware.drm@1.2",
+        "libbase",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+    cflags: ["-Wall", "-Werror"],
+}

@@ -23,11 +23,19 @@ service vendor.qseecomd /vendor/bin/qseecomd
 
 service vendor.drm-widevine-hal-1-1 /vendor/bin/hw/android.hardware.drm@1.1-service.widevine
     interface android.hardware.drm@1.0::ICryptoFactory widevine
-    interface android.hardware.drm@1.0::IDrmFactory widevine
     interface android.hardware.drm@1.1::ICryptoFactory widevine
-    interface android.hardware.drm@1.1::IDrmFactory widevine
     class hal
     user media
     group media mediadrm drmrpc system
     ioprio rt 4
     task_profiles ProcessCapacityHigh
+
+# Our drm@1.2 factory in front of it (hal/drmshim): it takes Samsung's
+# factory, then registers itself as "widevine". When it restarts, Samsung's
+# service restarts too, so that it gets a fresh registration to take.
+service vendor.drm-widevine-shim /vendor/bin/hw/android.hardware.drm@1.2-service.gts3-widevine
+    interface android.hardware.drm@1.2::IDrmFactory widevine
+    class hal
+    user media
+    group media mediadrm drmrpc
+    onrestart restart vendor.drm-widevine-hal-1-1

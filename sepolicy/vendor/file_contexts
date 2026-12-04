@@ -100,6 +100,7 @@
 # Widevine: the tablet's own HIDL service and qseecomd (TrustZone's file, RPMB
 # and time listeners), their storage
 /vendor/bin/hw/android\.hardware\.drm@1\.1-service\.widevine               u:object_r:hal_drm_default_exec:s0
+/vendor/bin/hw/android\.hardware\.drm@1\.2-service\.gts3-widevine          u:object_r:hal_drm_default_exec:s0
 /vendor/bin/qseecomd                                                         u:object_r:tee_exec:s0
 /dev/mmcblk0rpmb                                                             u:object_r:gts3_rpmb_device:s0
 /data/vendor/tzstorage(/.*)?                                                 u:object_r:tee_data_file:s0

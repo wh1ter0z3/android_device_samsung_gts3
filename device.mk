@@ -228,6 +228,7 @@ PRODUCT_PACKAGES += \
     libQSEEComAPI \
     libcpion \
     libgts3efs \
+    android.hardware.drm@1.2-service.gts3-widevine \
     android.hardware.biometrics.fingerprint-service.samsung \
     android.hardware.keymaster@3.0-service.gts3 \
     android.hardware.gatekeeper@1.0-service.gts3 \
