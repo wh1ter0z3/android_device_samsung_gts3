@@ -75,7 +75,7 @@ headphones, Bluetooth pairing, MTP, a GNSS fix, auto-brightness, LTE on the
 SM-T825. Not done: the hall sensor (cover), Bluetooth audio offload, Vulkan
 (turnip on a5xx), camera speed (a GPU software ISP).
 
-Lessons for a headless tablet: on new `/data` Android 16 puts adb in trade-in
+Lessons from testing over adb: on new `/data` Android 16 puts adb in trade-in
 mode until setup is completed, and switching between the software and the
 hardware keystore needs new `/data` (keys made by one don't open in the
 other).
