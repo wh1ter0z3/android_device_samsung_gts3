@@ -1,0 +1,38 @@
+# From LineageOS (aidl/livedisplay), changed: started on demand only
+# (servicemanager, through its interfaces), which only LineageOS's
+# framework asks for; its policy comes from the GSI (gsi-init). A vendor
+# rc can't trigger on LineageOS's properties.
+on post-fs-data
+    mkdir /data/vendor/display 0770 system system
+
+# the panel driver's mDNIe and ACL files (root's): the HAL runs as system
+# and offers only what it can open for writing
+on boot
+    chown system system /sys/class/mdnie/mdnie/mode
+    chown system system /sys/class/mdnie/mdnie/scenario
+    chown system system /sys/class/mdnie/mdnie/outdoor
+    chown system system /sys/class/mdnie/mdnie/bypass
+    chown system system /sys/class/mdnie/mdnie/accessibility
+    chown system system /sys/class/mdnie/mdnie/sensorRGB
+    chown system system /sys/class/mdnie/mdnie/night_mode
+    chown system system /sys/class/mdnie/mdnie/lux
+    chown system system /sys/class/lcd/panel/power_reduce
+    chmod 0660 /sys/class/mdnie/mdnie/mode
+    chmod 0660 /sys/class/mdnie/mdnie/scenario
+    chmod 0660 /sys/class/mdnie/mdnie/outdoor
+    chmod 0660 /sys/class/mdnie/mdnie/bypass
+    chmod 0660 /sys/class/mdnie/mdnie/accessibility
+    chmod 0660 /sys/class/mdnie/mdnie/sensorRGB
+    chmod 0660 /sys/class/mdnie/mdnie/night_mode
+    chmod 0220 /sys/class/mdnie/mdnie/lux
+    chmod 0660 /sys/class/lcd/panel/power_reduce
+
+service vendor.livedisplay-hal-samsung-qcom /vendor/bin/hw/vendor.lineage.livedisplay-service.samsung-qcom
+    class hal
+    user system
+    group system
+    interface aidl vendor.lineage.livedisplay.IAdaptiveBacklight/default
+    interface aidl vendor.lineage.livedisplay.IDisplayColorCalibration/default
+    interface aidl vendor.lineage.livedisplay.IDisplayModes/default
+    interface aidl vendor.lineage.livedisplay.ISunlightEnhancement/default
+    disabled

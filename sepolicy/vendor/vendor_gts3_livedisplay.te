@@ -1,0 +1,27 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+
+# LineageOS's LiveDisplay HAL for Samsung panels (hal/livedisplay): the
+# panel driver's mDNIe (/sys/class/mdnie/mdnie) and ACL
+# (/sys/class/lcd/panel), its default mode in /data/vendor/display.
+# Its services, and system_server's access to them, are LineageOS's
+# (hal_lineage_livedisplay_service, in the GSI's own policy): gsi-init adds
+# this domain to hal_lineage_livedisplay_server on a LineageOS GSI, a name
+# this policy (AOSP's) can't use. Not labelled here: two labels for one
+# service make servicemanager abort.
+type vendor_gts3_livedisplay, domain;
+type vendor_gts3_livedisplay_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(vendor_gts3_livedisplay)
+
+binder_use(vendor_gts3_livedisplay)
+vndbinder_use(vendor_gts3_livedisplay)
+
+allow vendor_gts3_livedisplay vendor_gts3_sysfs_mdnie:dir r_dir_perms;
+allow vendor_gts3_livedisplay vendor_gts3_sysfs_mdnie:file rw_file_perms;
+allow vendor_gts3_livedisplay sysfs:dir search;
+allow vendor_gts3_livedisplay vendor_gts3_display_data_file:dir create_dir_perms;
+allow vendor_gts3_livedisplay vendor_gts3_display_data_file:file create_file_perms;
+
+# the rc gives the mDNIe and ACL files to the HAL's user
+allow vendor_init vendor_gts3_sysfs_mdnie:dir search;
+allow vendor_init vendor_gts3_sysfs_mdnie:file { getattr setattr };

@@ -29,3 +29,8 @@ type gts3_mediadrm_data_file, file_type, data_file_type;
 
 # The eMMC's ssd partition (qseecomd's secure storage listener)
 type gts3_ssd_block_device, dev_type;
+
+# LiveDisplay (hal/livedisplay): its default mode file, the panel driver's
+# mDNIe and lcd sysfs devices
+type vendor_gts3_display_data_file, file_type, data_file_type;
+type vendor_gts3_sysfs_mdnie, fs_type, sysfs_type;

@@ -245,6 +245,12 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.fingerprint.type=home \
     ro.vendor.fingerprint.max_enrollments=4
 
+# --- LiveDisplay: Samsung's screen modes (mDNIe), sunlight mode, colour
+# calibration and ACL, through LineageOS's HAL on the panel driver's sysfs
+# (hal/livedisplay). A GSI without LineageOS's LiveDisplay service ignores it.
+PRODUCT_PACKAGES += \
+    vendor.lineage.livedisplay-service.samsung-qcom
+
 # --- DRM: ClearKey (Widevine is not ours to ship) ---
 PRODUCT_PACKAGES += \
     com.android.hardware.drm.clearkey

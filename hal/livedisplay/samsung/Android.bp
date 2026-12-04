@@ -1,0 +1,30 @@
+//
+// SPDX-FileCopyrightText: 2019-2025 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+// From LineageOS/android_hardware_samsung (aidl/livedisplay), the qcom
+// variant only; the rc and the VINTF fragment are ours.
+
+cc_binary {
+    name: "vendor.lineage.livedisplay-service.samsung-qcom",
+    defaults: ["hidl_defaults"],
+    relative_install_path: "hw",
+    vendor: true,
+    init_rc: ["vendor.lineage.livedisplay-service.samsung-qcom.rc"],
+    vintf_fragments: ["vendor.lineage.livedisplay-service.samsung-qcom.xml"],
+    srcs: [
+        "AdaptiveBacklight.cpp",
+        "DisplayColorCalibration.cpp",
+        "DisplayModes.cpp",
+        "SunlightEnhancement.cpp",
+        "service.cpp",
+    ],
+    local_include_dirs: ["include"],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "libbinder",
+        "libutils",
+        "vendor.lineage.livedisplay-V1-ndk",
+    ],
+}

@@ -108,3 +108,7 @@
 /dev/block/platform/soc@0/7464900\.mmc/by-name/ssd                           u:object_r:gts3_ssd_block_device:s0
 /dev/block/bootdevice/by-name/ssd                                            u:object_r:gts3_ssd_block_device:s0
 /data/vendor/biometrics(/.*)?                                                u:object_r:fingerprint_vendor_data_file:s0
+
+# LiveDisplay (hal/livedisplay)
+/vendor/bin/hw/vendor\.lineage\.livedisplay-service\.samsung-qcom           u:object_r:vendor_gts3_livedisplay_exec:s0
+/data/vendor/display(/.*)?                                                   u:object_r:vendor_gts3_display_data_file:s0
