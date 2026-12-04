@@ -18,3 +18,7 @@ set_prop(tee, vendor_gts3_tee_prop)
 # started as root (the eMMC's devices), then drops to system like on stock
 allow tee self:global_capability_class_set { setuid setgid };
 
+
+# its file listener looks through /data/misc (gatekeeper's directory among
+# others) though nothing it serves is there
+dontaudit tee { gatekeeper_data_file system_data_file }:dir r_dir_perms;
