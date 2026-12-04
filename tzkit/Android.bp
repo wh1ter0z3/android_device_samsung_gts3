@@ -1,0 +1,14 @@
+//
+// Copyright (C) 2026 The gts3lwifi-mainline project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Where the tablet's legacy fingerprint HAL reads its TrustZone app's version
+// (/vendor/firmware_mnt/image/dualfp.*): the firmware partition, which gsi-init
+// mounts under /vendor/firmware/.part.
+install_symlink {
+    name: "gts3_firmware_mnt",
+    vendor: true,
+    installed_location: "firmware_mnt",
+    symlink_target: "/vendor/firmware/.part/apnhlos",
+}

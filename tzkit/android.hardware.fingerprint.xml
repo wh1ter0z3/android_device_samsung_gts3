@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Installed by tzkit/gts3-tzkit.sh: the tablet has a fingerprint sensor
+     (in the Home key). -->
+<permissions>
+    <feature name="android.hardware.fingerprint" />
+</permissions>

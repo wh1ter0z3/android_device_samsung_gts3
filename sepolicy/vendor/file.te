@@ -17,3 +17,6 @@ type gts3_sysfs_udc, fs_type, sysfs_type;
 
 # /vendor/firmware: the open firmware and the links into the tablet's own
 type gts3_firmware_file, vendor_file_type, file_type;
+
+# The fingerprint sensor's control device (/dev/esfp0, kernel's etspi driver)
+type gts3_fp_device, dev_type;

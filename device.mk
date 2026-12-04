@@ -218,6 +218,31 @@ VENDOR_SECURITY_PATCH := 2025-03-05
 PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.boot_security_patch=2025-03-05
 
+# --- TrustZone: fingerprint, keymaster, gatekeeper (and later Widevine) ---
+# The open parts: our libQSEEComAPI/libcpion on the mainline qseecom driver,
+# LineageOS's AIDL fingerprint HAL. Samsung's legacy HALs that run on top are
+# the tablet's own: tzkit/gts3-tzkit.sh adds them to the vendor image at
+# install time (with the rc, the VINTF fragment and the feature), from the
+# user's stock firmware.
+PRODUCT_PACKAGES += \
+    libQSEEComAPI \
+    libcpion \
+    android.hardware.biometrics.fingerprint-service.samsung \
+    android.hardware.keymaster@3.0-service.gts3 \
+    android.hardware.gatekeeper@1.0-service.gts3 \
+    gts3_firmware_mnt
+
+# Samsung's legacy keymaster and gatekeeper modules (keystore.mdfpp.so,
+# gatekeeper.mdfpp.so), when tzkit installed them
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.hardware.keystore=mdfpp \
+    ro.hardware.gatekeeper=mdfpp
+
+# The sensor is in the Home key
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.vendor.fingerprint.type=home \
+    ro.vendor.fingerprint.max_enrollments=4
+
 # --- DRM: ClearKey (Widevine is not ours to ship) ---
 PRODUCT_PACKAGES += \
     com.android.hardware.drm.clearkey

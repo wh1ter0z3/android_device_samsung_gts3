@@ -1,0 +1,19 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+
+# The fingerprint HAL (LineageOS's AIDL one over Samsung's legacy HAL): the
+# sensor's TrustZone app through /dev/qseecom (shared buffers from the qseecom
+# DMA-BUF heap), the sensor's control device, and the templates.
+allow hal_fingerprint_default tee_device:chr_file rw_file_perms;
+allow hal_fingerprint_default gts3_fp_device:chr_file rw_file_perms;
+allow hal_fingerprint_default dmabuf_heap_device:dir r_dir_perms;
+allow hal_fingerprint_default dmabuf_heap_device:chr_file r_file_perms;
+
+allow hal_fingerprint_default fingerprint_vendor_data_file:dir create_dir_perms;
+allow hal_fingerprint_default fingerprint_vendor_data_file:file create_file_perms;
+
+# The TrustZone app's version, read from its image on the firmware partition
+# (/vendor/firmware_mnt -> /vendor/firmware/.part/apnhlos)
+allow hal_fingerprint_default gts3_firmware_file:dir search;
+allow hal_fingerprint_default vfat:dir r_dir_perms;
+allow hal_fingerprint_default vfat:file r_file_perms;

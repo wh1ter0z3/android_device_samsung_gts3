@@ -46,6 +46,8 @@ on boot
 on post-fs-data
     # The clock's offset from the RTC (bin/gts3-clockd.sh, read by gsi-init)
     mkdir /data/vendor/gts3 0770 system system
+    # The fingerprint HAL's templates (Samsung's legacy HAL)
+    mkdir /data/vendor/biometrics 0770 system system
     # Wi-Fi's directories: Android 16 GSIs leave them to the vendor, and
     # without them wpa_supplicant can't write its configuration.
     mkdir /data/vendor/wifi 0770 wifi wifi

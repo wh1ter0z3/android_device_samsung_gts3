@@ -1,0 +1,11 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+#
+# Installed by tzkit/gts3-tzkit.sh with the tablet's own keymaster
+# (keystore.mdfpp.so, ro.hardware.keystore). It replaces the software KeyMint.
+
+service vendor.keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-service.gts3
+    interface android.hardware.keymaster@3.0::IKeymasterDevice default
+    class early_hal
+    user system
+    group system drmrpc

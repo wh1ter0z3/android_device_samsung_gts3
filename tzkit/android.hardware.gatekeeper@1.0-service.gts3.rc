@@ -1,0 +1,11 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+#
+# Installed by tzkit/gts3-tzkit.sh with the tablet's own gatekeeper
+# (gatekeeper.mdfpp.so, ro.hardware.gatekeeper). It replaces the software one.
+
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service.gts3
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
+    class hal
+    user system
+    group system

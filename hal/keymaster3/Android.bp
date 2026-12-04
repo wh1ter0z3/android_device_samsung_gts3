@@ -1,0 +1,26 @@
+//
+// Copyright (C) 2026 The gts3lwifi-mainline project
+// SPDX-License-Identifier: Apache-2.0
+//
+// Keymaster 3.0 (HIDL) over the tablet's own keymaster, Samsung's
+// keystore.mdfpp.so (a keymaster1 module on the skeymast TrustZone app):
+// AOSP's android.hardware.keymaster@3.0-impl (AndroidKeymaster with the
+// keymaster1 passthrough context) in AOSP's service (service.cpp, from
+// hardware/interfaces/keymaster/3.0/default). keystore2 reaches it through
+// km_compat. The rc and the VINTF fragment come with the module from
+// tzkit/ at install time, so they are not installed from here.
+//
+
+cc_binary {
+    name: "android.hardware.keymaster@3.0-service.gts3",
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: ["service.cpp"],
+    shared_libs: [
+        "android.hardware.keymaster@3.0",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+    required: ["android.hardware.keymaster@3.0-impl"],
+}

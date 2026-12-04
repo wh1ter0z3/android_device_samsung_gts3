@@ -1,0 +1,24 @@
+//
+// Copyright (C) 2026 The gts3lwifi-mainline project
+// SPDX-License-Identifier: Apache-2.0
+//
+// Gatekeeper 1.0 (HIDL) over the tablet's own gatekeeper, Samsung's
+// gatekeeper.mdfpp.so (on the skeymast TrustZone app): AOSP's
+// android.hardware.gatekeeper@1.0-impl in AOSP's service (service.cpp, from
+// hardware/interfaces/gatekeeper/1.0/default). The rc and the VINTF fragment
+// come with the module from tzkit/ at install time.
+//
+
+cc_binary {
+    name: "android.hardware.gatekeeper@1.0-service.gts3",
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: ["service.cpp"],
+    shared_libs: [
+        "android.hardware.gatekeeper@1.0",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+    required: ["android.hardware.gatekeeper@1.0-impl"],
+}

@@ -1,0 +1,8 @@
+# Copyright (C) 2026 The gts3lwifi-mainline project
+# SPDX-License-Identifier: Apache-2.0
+
+# Keymaster 3.0 over Samsung's keystore.mdfpp.so: the skeymast TrustZone app
+# through /dev/qseecom, shared buffers from the qseecom DMA-BUF heap
+allow hal_keymaster_default tee_device:chr_file rw_file_perms;
+allow hal_keymaster_default dmabuf_heap_device:dir r_dir_perms;
+allow hal_keymaster_default dmabuf_heap_device:chr_file r_file_perms;

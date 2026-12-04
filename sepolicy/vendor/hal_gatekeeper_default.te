@@ -1,3 +1,10 @@
 # The software Gatekeeper also serves a shared secret (with KeyMint, for
 # keystore2), and AOSP ties that service to KeyMint servers
 hal_server_domain(hal_gatekeeper_default, hal_keymint)
+
+# Gatekeeper 1.0 over Samsung's gatekeeper.mdfpp.so (when tzkit installed it):
+# the skeymast TrustZone app through /dev/qseecom, shared buffers from the
+# qseecom DMA-BUF heap
+allow hal_gatekeeper_default tee_device:chr_file rw_file_perms;
+allow hal_gatekeeper_default dmabuf_heap_device:dir r_dir_perms;
+allow hal_gatekeeper_default dmabuf_heap_device:chr_file r_file_perms;

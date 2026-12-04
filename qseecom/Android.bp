@@ -1,0 +1,31 @@
+//
+// Copyright (C) 2026 The gts3lwifi-mainline project
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// Open replacements for Qualcomm's TrustZone client libraries, for the
+// tablet's own HALs (fingerprint, keymaster, gatekeeper, Widevine) on the
+// mainline qseecom driver (kernel patches 0192, 0242, 0243):
+//  - libQSEEComAPI: the client API on /dev/qseecom, shared buffers from the
+//    qseecom DMA-BUF heap instead of ION;
+//  - libcpion: liboemcrypto's content-protection buffers, also from there.
+// Both arches: the Widevine stack is 32-bit.
+//
+
+cc_library_shared {
+    name: "libQSEEComAPI",
+    vendor: true,
+    compile_multilib: "both",
+    srcs: ["QSEEComAPI.c"],
+    export_include_dirs: ["."],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Werror", "-Wno-unused-parameter"],
+}
+
+cc_library_shared {
+    name: "libcpion",
+    vendor: true,
+    compile_multilib: "both",
+    srcs: ["cpion.c"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Werror", "-Wno-unused-parameter"],
+}

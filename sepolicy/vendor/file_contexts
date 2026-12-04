@@ -88,3 +88,13 @@
 /vendor/bin/gts3-clockd\.sh                                                 u:object_r:gts3_clockd_exec:s0
 /data/vendor/gts3(/.*)?                                                     u:object_r:gts3_clock_data_file:s0
 /vendor/bin/hw/android\.hardware\.thermal-service\.pixel     u:object_r:hal_thermal_default_exec:s0
+
+# TrustZone: /dev/qseecom (mainline qseecom driver), the fingerprint sensor's
+# control device, the fingerprint HAL and its data (Samsung's legacy HAL keeps
+# the templates under /data/vendor/biometrics)
+/dev/qseecom                                                                 u:object_r:tee_device:s0
+/dev/esfp[0-9]+                                                              u:object_r:gts3_fp_device:s0
+/vendor/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.samsung   u:object_r:hal_fingerprint_default_exec:s0
+/vendor/bin/hw/android\.hardware\.keymaster@3\.0-service\.gts3             u:object_r:hal_keymaster_default_exec:s0
+/vendor/bin/hw/android\.hardware\.gatekeeper@1\.0-service\.gts3            u:object_r:hal_gatekeeper_default_exec:s0
+/data/vendor/biometrics(/.*)?                                                u:object_r:fingerprint_vendor_data_file:s0
