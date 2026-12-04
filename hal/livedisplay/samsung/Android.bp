@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // From LineageOS/android_hardware_samsung (aidl/livedisplay), the qcom
-// variant only; the rc and the VINTF fragment are ours.
+// variant only; the rc and the VINTF fragment are written for this device.
 
 cc_binary {
     name: "vendor.lineage.livedisplay-service.samsung-qcom",

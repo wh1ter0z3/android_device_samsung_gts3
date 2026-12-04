@@ -3,7 +3,7 @@
 
 # The tablet's Widevine HIDL service (when tzkit installed it): the widevine
 # TrustZone app through /dev/qseecom, its buffers from the qseecom DMA-BUF
-# heap (our libcpion), its 32-bit Android 9 libraries in /vendor/lib/widevine
+# heap (the open libcpion), its 32-bit Android 9 libraries in /vendor/lib/widevine
 allow hal_drm_default tee_device:chr_file rw_file_perms;
 allow hal_drm_default dmabuf_heap_device:dir r_dir_perms;
 allow hal_drm_default dmabuf_heap_device:chr_file r_file_perms;
@@ -14,7 +14,7 @@ allow hal_drm_default gts3_mediadrm_data_file:dir create_dir_perms;
 allow hal_drm_default gts3_mediadrm_data_file:file create_file_perms;
 
 
-# our drm@1.2 shim (hal/drmshim) is a client of Samsung's service, both here
+# the drm@1.2 shim (hal/drmshim) is a client of Samsung's service, both here
 binder_call(hal_drm_default, hal_drm_default)
 
 # Android 17 hands the DRM HAL the app's encrypted input buffers as memfds
