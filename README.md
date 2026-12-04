@@ -48,7 +48,7 @@ this kind; see NOTICE for what comes from it.
 | TrustZone | the tablet's own apps on the mainline qseecom driver through our open `libQSEEComAPI` and `libcpion` (`qseecom/`) |
 | Security | with tzkit: hardware keystore (AOSP keymaster 3.0 over Samsung's `keystore.mdfpp.so`, keystore2 through km_compat) and gatekeeper (gatekeeper 1.0 over `gatekeeper.mdfpp.so`); without: software KeyMint and Gatekeeper |
 | Fingerprint | with tzkit: LineageOS's AIDL HAL (`hal/fingerprint`) over Samsung's legacy one, Egis ET510 in the Home key |
-| DRM | with tzkit: Widevine L1 (Samsung's Android 9 HIDL service and qseecomd); always ClearKey |
+| DRM | with tzkit: Widevine L1 (Samsung's Android 9 drm@1.1 HIDL service and qseecomd, our drm@1.2 factory in front of it, `hal/drmshim`, for Android 10+'s security level queries); always ClearKey |
 | OneUI | stand-ins for Samsung HALs its system_server waits for (`hal/samsung`) |
 
 ## Status: LineageOS 23.2 GSI (Android 16), SELinux enforcing
@@ -68,7 +68,7 @@ LineageOS 23.2 GSI (TrebleDroid based):
 | Battery, power, thermal, clock | level and charging; boosts; 9 thermal sensors; right time from boot |
 | Fingerprint | enrolled in Settings, unlocks the lock screen |
 | Keystore, gatekeeper | keys in TrustZone (kept across reboots); PIN checked in TrustZone |
-| Widevine | L1 (systemId 7176, HDCP 2.2); not provisioned in the test. Content that needs the secure video path (decrypt to protected memory, Venus secure mode) won't play: mainline has none for MSM8996 |
+| Widevine | L1 (systemId 7176, HDCP 2.2), provisioned and licensed by Google's servers; Google's Widevine test streams play in ExoPlayer, SD and HD, on the hardware decoder with no dropped frames, and in Firefox (which asks for L3). Licences that demand hardware-secure decoding (GTS_HW_SECURE_ALL/_DECODE) fail after the clear intro: the secure video path (decrypt to protected memory, Venus secure mode) doesn't exist on mainline for MSM8996 |
 
 Not tested yet: the panel, touch and S-Pen (on a tablet with a screen),
 headphones, Bluetooth pairing, MTP, a GNSS fix, auto-brightness, LTE on the
