@@ -16,3 +16,8 @@ allow hal_drm_default gts3_mediadrm_data_file:file create_file_perms;
 
 # our drm@1.2 shim (hal/drmshim) is a client of Samsung's service, both here
 binder_call(hal_drm_default, hal_drm_default)
+
+# Android 17 hands the DRM HAL the app's encrypted input buffers as memfds
+# (EncryptedLinearInputBuffers, the app's tmpfs label): decrypt failed
+# (-2006) with LineageOS 24 until the plugin could read and write them
+allow hal_drm_default appdomain_tmpfs:file { read write getattr map };
