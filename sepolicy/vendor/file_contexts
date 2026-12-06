@@ -48,6 +48,10 @@
 # The DRM nodes (GPU render node, MDP and virtual display cards): the GPU
 # type every drawing process may use. Linux names them card0..2/renderD128.
 /dev/dri(/.*)?                                                               u:object_r:gpu_device:s0
+# Content-protection dma-buf heaps (secure video): AOSP's secure heap type,
+# which apps (CCodec's encrypted input), mediaserver, the graphics allocator
+# and SurfaceFlinger may open.
+/dev/dma_heap/qcom,cp-(bitstream|pixel|non-pixel)                            u:object_r:dmabuf_system_secure_heap_device:s0
 # Loaded into every process that maps graphics buffers or draws: the mapper's
 # and Mesa's libraries with the vendor copies of their dependencies (the
 # linker's sphal namespace finds those in /vendor/lib64)

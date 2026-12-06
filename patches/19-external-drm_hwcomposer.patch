@@ -1,0 +1,31 @@
+diff --git a/bufferinfo/BufferInfoMapperMetadata.cpp b/bufferinfo/BufferInfoMapperMetadata.cpp
+index dc1b906..26abd18 100644
+--- a/bufferinfo/BufferInfoMapperMetadata.cpp
++++ b/bufferinfo/BufferInfoMapperMetadata.cpp
+@@ -21,6 +21,7 @@
+ #include "BufferInfoMapperMetadata.h"
+ 
+ #include <drm/drm_fourcc.h>
++#include <hardware/gralloc.h>
+ #include <ui/GraphicBufferMapper.h>
+ #include <xf86drm.h>
+ #include <xf86drmMode.h>
+@@ -94,6 +95,18 @@ auto BufferInfoMapperMetadata::GetBoInfo(buffer_handle_t handle)
+ 
+   BufferInfo bi{};
+ 
++  /*
++   * Protected content (secure video): the display may only read it through
++   * a secure pipe, which this composer doesn't drive. Not a device layer:
++   * SurfaceFlinger composes it, and without protected GPU contexts that is
++   * black.
++   */
++  uint64_t usage = 0;
++  if (mapper.getUsage(handle, &usage) == 0 && (usage & GRALLOC_USAGE_PROTECTED) != 0) {
++    ALOGV("Protected buffer: client composition");
++    return {};
++  }
++
+   int err = mapper.getPixelFormatFourCC(handle, &bi.format);
+   if (err != 0) {
+     ALOGE("Failed to get FourCC format err=%d", err);

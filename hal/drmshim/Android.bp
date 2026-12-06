@@ -16,6 +16,7 @@ cc_binary {
         "android.hardware.drm@1.1",
         "android.hardware.drm@1.2",
         "libbase",
+        "libcutils",
         "libhidlbase",
         "liblog",
         "libutils",

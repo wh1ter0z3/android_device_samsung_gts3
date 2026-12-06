@@ -132,6 +132,14 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.v4l2_codec2.decode_concurrent_instances=4 \
     ro.vendor.v4l2_codec2.encode_concurrent_instances=4
 
+# Secure decoders (c2.v4l2.*.decoder.secure, Widevine content that demands
+# the secure video path): their input buffers, which the DRM HAL decrypts
+# into, come from this dma-buf heap (the V4L2 store maps protected usage to
+# it); their frames from gralloc's protected usage (minigbm: qcom,cp-pixel).
+# Needs the kernel's content-protection heaps and Venus secure sessions.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.vendor.v4l2_codec2.secure_heap=qcom,cp-bitstream
+
 # --- Audio: AIDL default HAL on the q6 card "S3" (WCD9335, RT5508 amps) ---
 # The primary module opens the PCM named in each device port's address
 # (CARD_<card>_DEV_<pcm>, primary_audio_policy_configuration.xml);

@@ -10,6 +10,134 @@ index 73efcf2..dba0bab 100644
          "libcutils",
          "liblog",
          "libsfplugin_ccodec_utils",
+diff --git a/components/ComponentStore.cpp b/components/ComponentStore.cpp
+index aa4eba8..7e2ec3e 100644
+--- a/components/ComponentStore.cpp
++++ b/components/ComponentStore.cpp
+@@ -12,8 +12,11 @@
+ #include <memory>
+ #include <mutex>
+ 
++#include <unistd.h>
++
+ #include <C2.h>
+ #include <C2Config.h>
++#include <cutils/properties.h>
+ #include <log/log.h>
+ #include <media/stagefright/foundation/MediaDefs.h>
+ 
+@@ -25,8 +28,53 @@ const uint32_t kComponentRank = 0x80;
+ 
+ }  // namespace
+ 
++ComponentStore::Interface::Interface(std::shared_ptr<C2ReflectorHelper> reflector)
++      : C2InterfaceHelper(std::move(reflector)) {
++    setDerivedInstance(this);
++
++    struct Setter {
++        static C2R setDmaBufUsage(bool /* mayBlock */, C2P<C2StoreDmaBufUsageInfo>& me) {
++            static const std::string secureHeap = [] {
++                char value[PROPERTY_VALUE_MAX];
++                property_get("ro.vendor.v4l2_codec2.secure_heap", value, "");
++                return std::string(value);
++            }();
++            static const bool uncached = access("/dev/dma_heap/system-uncached", R_OK) == 0;
++            const uint64_t usage = me.get().m.usage;
++            const char* heap = "system";
++
++            if ((usage & (C2MemoryUsage::READ_PROTECTED | C2MemoryUsage::WRITE_PROTECTED)) &&
++                !secureHeap.empty()) {
++                heap = secureHeap.c_str();
++            } else if (uncached &&
++                       !(usage & (C2MemoryUsage::CPU_READ | C2MemoryUsage::CPU_WRITE))) {
++                heap = "system-uncached";
++            }
++            strncpy(me.set().m.heapName, heap, me.v.flexCount());
++            me.set().m.allocFlags = 0;
++            return C2R::Ok();
++        }
++    };
++
++    addParameter(DefineParam(mDmaBufUsageInfo, "dmabuf-usage")
++                         .withDefault(C2StoreDmaBufUsageInfo::AllocShared(0))
++                         .withFields({
++                                 C2F(mDmaBufUsageInfo, m.usage)
++                                         .flags({C2MemoryUsage::CPU_READ | C2MemoryUsage::CPU_WRITE |
++                                                 C2MemoryUsage::READ_PROTECTED |
++                                                 C2MemoryUsage::WRITE_PROTECTED}),
++                                 C2F(mDmaBufUsageInfo, m.capacity).inRange(0, UINT32_MAX, 1024),
++                                 C2F(mDmaBufUsageInfo, m.allocFlags).flags({}),
++                                 C2F(mDmaBufUsageInfo, m.heapName).any(),
++                         })
++                         .withSetter(Setter::setDmaBufUsage)
++                         .build());
++}
++
+ ComponentStore::ComponentStore(C2String storeName)
+-      : mStoreName(std::move(storeName)), mReflector(std::make_shared<C2ReflectorHelper>()) {
++      : mStoreName(std::move(storeName)),
++        mReflector(std::make_shared<C2ReflectorHelper>()),
++        mInterface(mReflector) {
+     ALOGV("%s()", __func__);
+ }
+ 
+@@ -96,29 +144,26 @@ c2_status_t ComponentStore::copyBuffer(std::shared_ptr<C2GraphicBuffer> /* src *
+ }
+ 
+ c2_status_t ComponentStore::querySupportedParams_nb(
+-        std::vector<std::shared_ptr<C2ParamDescriptor>>* const /* params */) const {
+-    return C2_OK;
++        std::vector<std::shared_ptr<C2ParamDescriptor>>* const params) const {
++    return mInterface.querySupportedParams(params);
+ }
+ 
+ c2_status_t ComponentStore::query_sm(
+         const std::vector<C2Param*>& stackParams,
+         const std::vector<C2Param::Index>& heapParamIndices,
+-        std::vector<std::unique_ptr<C2Param>>* const /* heapParams */) const {
+-    // There are no supported config params.
+-    return stackParams.empty() && heapParamIndices.empty() ? C2_OK : C2_BAD_INDEX;
++        std::vector<std::unique_ptr<C2Param>>* const heapParams) const {
++    return mInterface.query(stackParams, heapParamIndices, C2_MAY_BLOCK, heapParams);
+ }
+ 
+ c2_status_t ComponentStore::config_sm(
+         const std::vector<C2Param*>& params,
+-        std::vector<std::unique_ptr<C2SettingResult>>* const /* failures */) {
+-    // There are no supported config params.
+-    return params.empty() ? C2_OK : C2_BAD_INDEX;
++        std::vector<std::unique_ptr<C2SettingResult>>* const failures) {
++    return mInterface.config(params, C2_MAY_BLOCK, failures);
+ }
+ 
+ c2_status_t ComponentStore::querySupportedValues_sm(
+         std::vector<C2FieldSupportedValuesQuery>& fields) const {
+-    // There are no supported config params.
+-    return fields.empty() ? C2_OK : C2_BAD_INDEX;
++    return mInterface.querySupportedValues(fields, C2_MAY_BLOCK);
+ }
+ 
+ ::C2ComponentFactory* ComponentStore::getFactory(const C2String& name) {
+diff --git a/components/DecodeComponent.cpp b/components/DecodeComponent.cpp
+index 00880d7..543372c 100644
+--- a/components/DecodeComponent.cpp
++++ b/components/DecodeComponent.cpp
+@@ -429,6 +429,15 @@ void DecodeComponent::processCSDWork(const int32_t bitstreamId, const C2Work* wo
+         // can be extracted directly from VP9 bitstream. Ignore CSD if it was passed.
+         reportWorkIfFinished(bitstreamId);
+         return;
++    } else if (mIsSecure) {
++        // A secure decoder's parameter sets are protected memory: neither
++        // this component nor the driver can merge them into the next
++        // picture's buffer, and Venus only takes them there. The DRM HAL
++        // (the open vendor's drm shim) decrypts them in front of the next
++        // picture instead; this buffer of their own goes no further, done as
++        // if the decoder had taken it.
++        onDecodeDone(bitstreamId, VideoDecoder::DecodeStatus::kOk);
++        return;
+     } else if ((!mIsSecure && mIntfImpl->getVideoCodec() == VideoCodec::H264) ||
+                mIntfImpl->getVideoCodec() == VideoCodec::HEVC) {
+         // Try to parse color aspects from bitstream for CSD work of non-secure H264 codec or HEVC
 diff --git a/components/EncodeInterface.cpp b/components/EncodeInterface.cpp
 index 12152e6..a99ab80 100644
 --- a/components/EncodeInterface.cpp
@@ -83,11 +211,70 @@ index 9927acf..ca9a9f7 100644
          if (blockPoolData->getType() != _C2BlockPoolData::TYPE_BUFFERPOOL) {
              ALOGE("Obtained C2GraphicBlock is not bufferpool-backed.");
              return std::nullopt;
+diff --git a/components/include/v4l2_codec2/components/ComponentStore.h b/components/include/v4l2_codec2/components/ComponentStore.h
+index a759d4d..7512caf 100644
+--- a/components/include/v4l2_codec2/components/ComponentStore.h
++++ b/components/include/v4l2_codec2/components/ComponentStore.h
+@@ -10,6 +10,7 @@
+ 
+ #include <C2Component.h>
+ #include <C2ComponentFactory.h>
++#include <C2Config.h>
+ #include <android-base/thread_annotations.h>
+ #include <util/C2InterfaceHelper.h>
+ 
+@@ -64,6 +65,17 @@ private:
+ 
+     std::shared_ptr<C2ReflectorHelper> mReflector;
+ 
++    // The store's own parameters: the dma-buf heap the framework allocates
++    // linear buffers from, by usage (C2StoreDmaBufUsageInfo). A secure
++    // decoder's input buffers, which the DRM plugin decrypts into, are
++    // protected: they come from the heap ro.vendor.v4l2_codec2.secure_heap
++    // names.
++    struct Interface : public C2InterfaceHelper {
++        explicit Interface(std::shared_ptr<C2ReflectorHelper> reflector);
++        std::shared_ptr<C2StoreDmaBufUsageInfo> mDmaBufUsageInfo;
++    };
++    Interface mInterface;
++
+     std::mutex mCachedFactoriesLock;
+     std::map<C2String, std::unique_ptr<::C2ComponentFactory>> mCachedFactories
+             GUARDED_BY(mCachedFactoriesLock);
 diff --git a/v4l2/V4L2Decoder.cpp b/v4l2/V4L2Decoder.cpp
-index d0d862d..eb303ca 100644
+index d0d862d..56ce7ab 100644
 --- a/v4l2/V4L2Decoder.cpp
 +++ b/v4l2/V4L2Decoder.cpp
-@@ -170,8 +170,12 @@ bool V4L2Decoder::start(const VideoCodec& codec, const size_t inputBufferSize,
+@@ -26,6 +26,10 @@
+ #include <v4l2_codec2/plugin_store/DmabufHelpers.h>
+ 
+ namespace android {
++
++// Venus (msm8996): the decoder control that starts a secure session.
++constexpr uint32_t kSecureSessionCid = V4L2_CID_CODEC_BASE | 0x2000;
++
+ namespace {
+ 
+ // Extra buffers for transmitting in the whole video pipeline.
+@@ -158,6 +162,17 @@ bool V4L2Decoder::start(const VideoCodec& codec, const size_t inputBufferSize,
+         return false;
+     }
+ 
++    // A secure decoder's buffers are protected memory, which the driver
++    // only takes in a secure session: Venus's "Secure Session" control
++    // (V4L2_CID_CODEC_BASE + 0x2000), set before any format or buffer.
++    if (mIsSecure) {
++        struct v4l2_control ctrl = {.id = kSecureSessionCid, .value = 1};
++        if (mDevice->ioctl(VIDIOC_S_CTRL, &ctrl) != 0) {
++            ALOGE("ioctl() failed: VIDIOC_S_CTRL: secure session");
++            return false;
++        }
++    }
++
+     // Create Input/Output V4L2Queue, and setup input queue.
+     mInputQueue = mDevice->getQueue(V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE);
+     mOutputQueue = mDevice->getQueue(V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE);
+@@ -170,8 +185,12 @@ bool V4L2Decoder::start(const VideoCodec& codec, const size_t inputBufferSize,
          return false;
      }
      if (!setupInitialOutput()) {

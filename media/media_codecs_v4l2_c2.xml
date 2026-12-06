@@ -60,5 +60,42 @@
             <Limit name="performance-point-1920x1080" range="60-60" />
             <Feature name="adaptive-playback" />
         </MediaCodec>
+        <!-- Secure decoders: protected input (the DRM HAL decrypts into
+             qcom,cp-bitstream) and protected frames (qcom,cp-pixel), Venus in a
+             secure session. Up to 1080p: protected bitstream buffers are one
+             piece of at most 4 MiB, below 4 GiB, for the 32-bit Widevine app. -->
+        <MediaCodec name="c2.v4l2.avc.decoder.secure" type="video/avc" rank="1">
+            <Limit name="size" min="16x16" max="1920x1088" />
+            <Limit name="alignment" value="2x2" />
+            <Limit name="block-size" value="16x16" />
+            <Limit name="blocks-per-second" range="1-489600" />
+            <Limit name="bitrate" range="1-40000000" />
+            <Limit name="concurrent-instances" max="1" />
+            <Limit name="performance-point-1920x1080" range="30-30" />
+            <Feature name="adaptive-playback" />
+            <Feature name="secure-playback" required="true" />
+        </MediaCodec>
+        <MediaCodec name="c2.v4l2.hevc.decoder.secure" type="video/hevc" rank="1">
+            <Limit name="size" min="16x16" max="1920x1088" />
+            <Limit name="alignment" value="2x2" />
+            <Limit name="block-size" value="16x16" />
+            <Limit name="blocks-per-second" range="1-489600" />
+            <Limit name="bitrate" range="1-40000000" />
+            <Limit name="concurrent-instances" max="1" />
+            <Limit name="performance-point-1920x1080" range="30-30" />
+            <Feature name="adaptive-playback" />
+            <Feature name="secure-playback" required="true" />
+        </MediaCodec>
+        <MediaCodec name="c2.v4l2.vp9.decoder.secure" type="video/x-vnd.on2.vp9" rank="1">
+            <Limit name="size" min="16x16" max="1920x1088" />
+            <Limit name="alignment" value="2x2" />
+            <Limit name="block-size" value="16x16" />
+            <Limit name="blocks-per-second" range="1-489600" />
+            <Limit name="bitrate" range="1-40000000" />
+            <Limit name="concurrent-instances" max="1" />
+            <Limit name="performance-point-1920x1080" range="30-30" />
+            <Feature name="adaptive-playback" />
+            <Feature name="secure-playback" required="true" />
+        </MediaCodec>
     </Decoders>
 </MediaCodecs>

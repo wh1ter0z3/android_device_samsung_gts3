@@ -51,7 +51,7 @@ index 0000000..d99361e
 +    onrestart restart surfaceflinger
 +    task_profiles ServiceCapacityLow
 diff --git a/cros_gralloc/cros_gralloc_helpers.cc b/cros_gralloc/cros_gralloc_helpers.cc
-index 945552c..b8ba237 100644
+index 945552c..8bf48ee 100644
 --- a/cros_gralloc/cros_gralloc_helpers.cc
 +++ b/cros_gralloc/cros_gralloc_helpers.cc
 @@ -32,7 +32,19 @@ uint32_t cros_gralloc_convert_format(int format)
@@ -75,6 +75,22 @@ index 945552c..b8ba237 100644
  	case HAL_PIXEL_FORMAT_RGB_888:
  		return DRM_FORMAT_BGR888;
  	/*
+@@ -126,8 +138,13 @@ uint64_t cros_gralloc_convert_usage(uint64_t usage)
+ 	 * usb monitors (evdi/udl). It's complicated so ignore it.
+ 	 */
+ 	handle_usage(&usage, GRALLOC_USAGE_EXTERNAL_DISP, &use_flags, BO_USE_NONE);
+-	/* Map PROTECTED to linear until real HW protection is available on Android. */
+-	handle_usage(&usage, GRALLOC_USAGE_PROTECTED, &use_flags, BO_USE_LINEAR);
++	/*
++	 * Protected (secure video): linear, from protected memory where the
++	 * backend has it (msm: the qcom,cp-pixel dma-buf heap); a backend
++	 * without it refuses the allocation.
++	 */
++	handle_usage(&usage, GRALLOC_USAGE_PROTECTED, &use_flags,
++		     BO_USE_PROTECTED | BO_USE_LINEAR);
+ 	handle_usage(&usage, GRALLOC_USAGE_CURSOR, &use_flags, BO_USE_NONE);
+ 	/* HACK: See b/30054495 for BO_USE_SW_READ_OFTEN. */
+ 	handle_usage(&usage, GRALLOC_USAGE_HW_VIDEO_ENCODER, &use_flags,
 diff --git a/cros_gralloc/gralloc0/gralloc0.cc b/cros_gralloc/gralloc0/gralloc0.cc
 index b6f493d..f3ef50b 100644
 --- a/cros_gralloc/gralloc0/gralloc0.cc
@@ -107,3 +123,118 @@ index 401c177..25ba205 100644
      ],
      header_libs: [
          "libbase_headers",
+diff --git a/msm.c b/msm.c
+index ee585c7..a336bc3 100644
+--- a/msm.c
++++ b/msm.c
+@@ -10,12 +10,16 @@
+ #include <dlfcn.h>
+ #include <drm_fourcc.h>
+ #include <errno.h>
++#include <fcntl.h>
+ #include <inttypes.h>
++#include <linux/dma-heap.h>
+ #include <msm_drm.h>
+ #include <stdbool.h>
+ #include <stdio.h>
+ #include <string.h>
++#include <sys/ioctl.h>
+ #include <sys/mman.h>
++#include <unistd.h>
+ #include <xf86drm.h>
+ 
+ #include "drv_helpers.h"
+@@ -222,6 +226,63 @@ static bool should_avoid_ubwc(void)
+ 	return false;
+ }
+ 
++/*
++ * Protected video (msm8996 with the content-protection heaps): Venus reads
++ * its input through its secure bitstream bank and writes frames through its
++ * secure pixel bank, so they have to be memory assigned to CP_BITSTREAM and
++ * CP_PIXEL. Protected BLOB buffers are a secure decoder's input (the DRM
++ * HAL decrypts into them), NV12 ones its frames. No CPU and no GPU may read
++ * them.
++ */
++#define MSM_PROTECTED_HEAP_BITSTREAM "/dev/dma_heap/qcom,cp-bitstream"
++#define MSM_PROTECTED_HEAP_PIXEL "/dev/dma_heap/qcom,cp-pixel"
++
++static int msm_protected_heap(uint32_t format)
++{
++	static int heap_fds[2] = { -1, -1 };
++	const bool bitstream = format == DRM_FORMAT_R8;
++	const char *path = bitstream ? MSM_PROTECTED_HEAP_BITSTREAM : MSM_PROTECTED_HEAP_PIXEL;
++	int *heap_fd = &heap_fds[bitstream];
++
++	if (*heap_fd < 0) {
++		int fd = open(path, O_RDONLY | O_CLOEXEC);
++
++		if (fd < 0) {
++			drv_loge("can't open %s: %s\n", path, strerror(errno));
++			return -errno;
++		}
++		if (!__sync_bool_compare_and_swap(heap_fd, -1, fd))
++			close(fd);
++	}
++	return *heap_fd;
++}
++
++static int msm_protected_alloc(struct bo *bo)
++{
++	struct dma_heap_allocation_data req = {
++		.len = bo->meta.total_size,
++		.fd_flags = O_RDWR | O_CLOEXEC,
++	};
++	int heap_fd = msm_protected_heap(bo->meta.format);
++	int ret;
++
++	if (heap_fd < 0)
++		return heap_fd;
++	if (ioctl(heap_fd, DMA_HEAP_IOCTL_ALLOC, &req) < 0) {
++		drv_loge("protected allocation of %" PRIu64 " bytes failed: %s\n",
++			 bo->meta.total_size, strerror(errno));
++		return -errno;
++	}
++	/* a GEM handle like any buffer's; the kernel never maps it for the GPU or display */
++	ret = drmPrimeFDToHandle(bo->drv->fd, req.fd, &bo->handle.u32);
++	close(req.fd);
++	if (ret) {
++		drv_loge("drmPrimeFDToHandle of a protected buffer failed: %d\n", ret);
++		return ret;
++	}
++	return 0;
++}
++
+ static int msm_init(struct driver *drv)
+ {
+ 	struct format_metadata metadata;
+@@ -276,6 +337,12 @@ static int msm_init(struct driver *drv)
+ 
+ 	drv_modify_linear_combinations(drv);
+ 
++	/* protected video input and frames, linear only */
++	if (access(MSM_PROTECTED_HEAP_BITSTREAM, R_OK) == 0)
++		drv_modify_combination(drv, DRM_FORMAT_R8, &LINEAR_METADATA, BO_USE_PROTECTED);
++	if (access(MSM_PROTECTED_HEAP_PIXEL, R_OK) == 0)
++		drv_modify_combination(drv, DRM_FORMAT_NV12, &LINEAR_METADATA, BO_USE_PROTECTED);
++
+ 	if (should_avoid_ubwc() || !drv->compression)
+ 		return 0;
+ 
+@@ -304,6 +371,16 @@ static int msm_bo_create_for_modifier(struct bo *bo, uint32_t width, uint32_t he
+ 	struct drm_msm_gem_new req = { 0 };
+ 	int ret;
+ 
++	if (bo->meta.use_flags & BO_USE_PROTECTED) {
++		bo->meta.tiling = 0;
++		msm_calculate_layout(bo);
++		ret = msm_protected_alloc(bo);
++		if (ret)
++			return ret;
++		bo->meta.format_modifier = DRM_FORMAT_MOD_LINEAR;
++		return 0;
++	}
++
+ 	bo->meta.tiling = (modifier == DRM_FORMAT_MOD_QCOM_COMPRESSED) ? MSM_UBWC_TILING : 0;
+ 	msm_calculate_layout(bo);
+ 
