@@ -1,0 +1,4 @@
+# The V4L2 Codec2 service (mediacodec): a secure decoder's buffers from the
+# content-protection dma-buf heaps (dmabuf_system_secure_heap_device, see
+# file_contexts), as AOSP allows mediaserver and the graphics allocator.
+allow mediacodec dmabuf_system_secure_heap_device:chr_file r_file_perms;
