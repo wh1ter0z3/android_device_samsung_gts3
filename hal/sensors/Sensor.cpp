@@ -216,6 +216,13 @@ bool IioSensor::parse(const uint8_t* scan, Event* ev) {
     for (int i = 0; i < 3; i++)
         d[i] = mDev.matrix[i * 3] * s[0] + mDev.matrix[i * 3 + 1] * s[1] +
                mDev.matrix[i * 3 + 2] * s[2];
+    // qcom_smgr leaves the accelerometer's matrix negated on purpose (kernel
+    // patch 0145: iio-sensor-proxy takes a negative Y as upright), so its
+    // values point along gravity. Android wants the opposite, +1 g upwards:
+    // upright +Y, landscape with the home button on the right +X, flat
+    // face up +Z. Without this the tablet's own rotation is upside down.
+    if (mInfo.type == SensorType::ACCELEROMETER)
+        for (int i = 0; i < 3; i++) d[i] = -d[i];
     ev->u.vec3.x = d[0];
     ev->u.vec3.y = d[1];
     ev->u.vec3.z = d[2];
