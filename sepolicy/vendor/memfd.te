@@ -37,3 +37,22 @@ typeattribute appdomain_tmpfs mlstrustedobject;
 gts3_memfd_peer(audioserver, { system_server_tmpfs appdomain_tmpfs })
 gts3_memfd_peer({ system_server appdomain }, audioserver_tmpfs)
 typeattribute audioserver_tmpfs mlstrustedobject;
+
+# With memfd_class on (domain.te), a memfd is a memfd_file labelled with its
+# creator's domain rather than a file labelled <domain>_tmpfs, so the rules
+# above no longer match. The same peers for the new class; the platform
+# grants these only for its own services (e.g. mediaswcodec, not mediacodec).
+# Without the first, YouTube's VP9 on c2.v4l2.vp9.decoder fails at once
+# (mediacodec denied { read write } on untrusted_app:memfd_file, BufferPool
+# "Failed to send buffer", queueInputBuffer error).
+define(`gts3_memfd_class_peer', `
+allow $1 $2:memfd_file { getattr read write map };
+')
+gts3_memfd_class_peer({ mediacodec mediaswcodec }, { appdomain mediaserver cameraserver system_server })
+gts3_memfd_class_peer(hal_audio_default, audioserver)
+gts3_memfd_class_peer(hal_camera_default, cameraserver)
+gts3_memfd_class_peer(hal_power_default, system_server)
+gts3_memfd_class_peer(hal_graphics_composer_default, surfaceflinger)
+gts3_memfd_class_peer({ appdomain mediaserver }, mediaextractor)
+gts3_memfd_class_peer(audioserver, { system_server appdomain })
+gts3_memfd_class_peer({ system_server appdomain }, audioserver)
