@@ -70,6 +70,14 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     Gts3FrameworkResOverlay
 
+# Home wakes the screen, as on stock: the gpio-keys layout marks it WAKE
+# (keylayout/), and LineageOS also needs it among its hardware wake keys,
+# whose default is volume only (overlay/LineageSdk; ignored on other GSIs)
+PRODUCT_PACKAGES += \
+    Gts3LineageSdkOverlay
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/keylayout/gpio-keys.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/gpio-keys.kl
+
 # 2048x1536 on 9.7 in. Larger timeouts: four Kryo cores and eMMC take longer
 # than the framework's defaults for a big GSI's first boot (its package scan
 # tripped the watchdog), and the vendor value is the one every GSI reads.

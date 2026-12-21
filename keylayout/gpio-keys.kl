@@ -1,0 +1,5 @@
+# gpio-keys of the Galaxy Tab S3: Volume Up and Home.
+# Home wakes the screen, as on stock; without this file Android uses
+# Generic.kl, where Home has no WAKE flag.
+key 115   VOLUME_UP
+key 172   HOME              WAKE
