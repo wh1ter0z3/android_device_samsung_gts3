@@ -99,6 +99,12 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.opengles.version=196609 \
     vendor.minigbm.debug=nocompression
 
+# Don't list GL_KHR_parallel_shader_compile: apps with some 2025 versions of
+# Rive (NYT Games 6.53.0) call glMaxShaderCompilerThreadsKHR as soon as they
+# see it, before loading it, and crash on open (librive-android.so, pc 0).
+PRODUCT_VENDOR_PROPERTIES += \
+    vendor.mesa.extension.override=-GL_KHR_parallel_shader_compile
+
 # --- Video: Venus through V4L2 (AOSP external/v4l2_codec2) ---
 # Our AIDL service around the V4L2 component store (codec2/, from the J5 tree:
 # the project itself only ships a HIDL service). Needs the kernel's Venus
