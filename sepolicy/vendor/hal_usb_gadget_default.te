@@ -4,3 +4,6 @@ allow hal_usb_gadget_default functionfs:dir { watch watch_reads };
 allow hal_usb_gadget_default kmsg_device:chr_file { getattr write };
 # The link's speed
 r_dir_file(hal_usb_gadget_default, gts3_sysfs_udc)
+# unlinkFunctions() lstats the configuration's links: without this it skips them
+# all and the next mode fails (File exists)
+allow hal_usb_gadget_default configfs:lnk_file getattr;
