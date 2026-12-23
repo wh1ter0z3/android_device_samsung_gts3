@@ -32,6 +32,7 @@ using GnssStatusValue = IGnssCallback::GnssStatusValue;
 static constexpr uint64_t kEvents = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 4) | (1 << 6) |
                                     (1 << 7) | (1 << 8);
 static constexpr uint32_t kModeStandalone = 4;
+static constexpr uint32_t kLockNone = 1;
 static constexpr uint8_t kSessionId = 1;
 
 static ndk::ScopedAStatus unsupported() {
@@ -77,6 +78,8 @@ ndk::ScopedAStatus Gnss::close() {
 
 void Gnss::setupLocked() {
     mLoc.request(LOC_REG_EVENTS, {{0x01, tlvOf(kEvents)}});
+    // The modem can come up with its engine locked: it accepts LOC_START, but never runs it
+    mLoc.request(LOC_SET_ENGINE_LOCK, {{0x01, tlvOf(kLockNone)}});
     mLoc.request(LOC_SET_OPERATION_MODE, {{0x01, tlvOf(kModeStandalone)}});
 }
 
