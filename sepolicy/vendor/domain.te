@@ -10,6 +10,14 @@ allow domain sysfs_gpu:dir search;
 # for names that don't exist are expected
 dontaudit domain kernel:system module_request;
 
+# Android 17's platform policy writes its memfd rules for the memfd_file
+# class (e.g. the ashmem ioctls 0x7701-0x770b for isolated_app_all, which
+# WebView's renderer needs), but doesn't turn the class on. Without the
+# capability memfds stay "file" objects labelled <domain>_tmpfs, the renderer's
+# ASHMEM_SET_PROT_MASK (0x7705) is denied and no web page ever draws (Google
+# sign-in, HTMLViewer, every WebView). Mainline supports the capability.
+policycap memfd_class;
+
 # No ashmem in mainline Linux: libcutils (sys.use_memfd) shares memory through
 # memfds instead (fast message queues, codec and audio buffers, sensor
 # events). The platform labels a memfd with its creator's <domain>_tmpfs

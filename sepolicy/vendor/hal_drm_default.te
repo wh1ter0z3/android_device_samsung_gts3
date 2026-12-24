@@ -21,3 +21,7 @@ binder_call(hal_drm_default, hal_drm_default)
 # (EncryptedLinearInputBuffers, the app's tmpfs label): decrypt failed
 # (-2006) with LineageOS 24 until the plugin could read and write them
 allow hal_drm_default appdomain_tmpfs:file { read write getattr map };
+# ... and with memfd_class on (domain.te) the same buffers are memfd_file,
+# labelled with the app's domain: without this, protected (Widevine) playback
+# stops at 0:00 with an audio decoder error
+allow hal_drm_default appdomain:memfd_file { read write getattr map };
